@@ -86,7 +86,10 @@
       return '<a class="card" href="/co/?ma='+encodeURIComponent(c.code)+'"><div class="ph"'+ph+'></div><div style="min-width:0">'+
         (c.brand?'<div class="brand">'+CB.esc(c.brand)+'</div>':'')+'<h3>'+CB.esc(c.name)+'</h3><div class="price">'+CB.vnd(c.status==='sold'&&c.sold_price?c.sold_price:c.price)+'</div>'+
         '<div class="meta">'+CB.esc(c.area)+(c._d!=null?' · '+CB.kmText(c._d):'')+' · Mã '+CB.esc(c.code)+'</div>'+badge+'</div></a>';
-    }).join('') : '<p class="note">Chưa có cây cơ nào khớp.</p>';
+    }).join('') : (all.length ? '<p class="note">Chưa có cây cơ nào khớp. Thử bỏ bớt bộ lọc.</p>' :
+      '<div class="box" style="grid-column:1/-1;text-align:center;padding:28px 16px"><b style="font-size:17px">Chợ Bida đang nhận cơ ký gửi đầu tiên</b>'+
+      '<p class="meta" style="margin:8px 0 16px">Bạn có cơ cũ muốn bán? Gửi ảnh qua Zalo, Chợ Bida kiểm định và đăng bán giúp bạn.</p>'+
+      '<a class="btn" href="'+CB.zaloLink()+'">Ký gửi cơ qua Zalo</a></div>');
   }
   CB.listCues().then(function(d){ all=d; drawBrands(); draw(); }).catch(function(){ document.getElementById('note').textContent='Không tải được danh sách cơ, thử lại sau.'; });
 })();
