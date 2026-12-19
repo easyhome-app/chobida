@@ -22,7 +22,7 @@ create table if not exists public.cues (
   id uuid primary key default gen_random_uuid(),
   code text not null unique default ('C' || lpad(nextval('public.cue_no')::text, 3, '0')),
   name text not null,                       -- Predator REVO 12.4, ngọn carbon
-  kind text not null default 'lo' check (kind in ('lo', 'carom', 'pha', 'ngon', 'khac')),
+  kind text not null default 'lo' check (kind in ('lo', 'carom', 'pha', 'ngon', 'chuoi', 'khac')),
   brand text,
   shaft text,                               -- Carbon 12,4 mm
   weight text,                              -- 19 oz

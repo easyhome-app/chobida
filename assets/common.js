@@ -2,7 +2,7 @@
   var C = window.CHOBIDA || {};
   var live = !!(C.supabaseUrl && C.supabaseKey && window.supabase);
   var sb = live ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey) : null;
-  var KIND = { lo:'Cơ lỗ', carom:'Cơ carom', pha:'Cơ phá, nhảy', ngon:'Ngọn rời', khac:'Khác' };
+  var KIND = { lo:'Cơ lỗ', carom:'Cơ carom', pha:'Cơ phá, nhảy', ngon:'Ngọn rời', chuoi:'Chuôi rời', khac:'Khác' };
   var DEMO = [
     { code:'C001', name:'Mezz EC7, ngọn WX700', kind:'lo', shaft:'Maple 12,5 mm', weight:'19,5 oz', condition:'Thẳng, xước nhẹ ở cán', price:7800000, area:'Phú Hội, Huế', province:'Huế', lat:16.46, lng:107.60, verified:true, check_note:'Độ thẳng đạt, ren chặt, hàng chính hãng', status:'live', photos:[], allow_direct:true, allow_safe:true },
     { code:'C002', name:'Predator REVO 12.4, ngọn carbon', kind:'lo', shaft:'Carbon 12,4 mm', weight:'19 oz', condition:'Thẳng, tip mới thay', price:13500000, area:'Hải Châu, Đà Nẵng', province:'Đà Nẵng', lat:16.05, lng:108.21, verified:true, status:'live', photos:[], allow_direct:true, allow_safe:true },
