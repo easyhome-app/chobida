@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quản lý | Chợ Bida</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/app.css">
+<style>.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sm{height:38px;font-size:13px;padding:0 10px;border-radius:10px}.pv{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pv img{width:64px;height:64px;object-fit:cover;border-radius:8px}</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="/assets/logo-toi.svg" alt="Chợ Bida" style="height:36px"><span class="sp"></span><button class="btn-z hide" id="out" style="background:none;cursor:pointer">Đăng xuất</button></div></header>
+<main class="wrap" style="padding-top:16px;padding-bottom:40px;max-width:720px">
+  <p class="box hide" id="nolive">Web chưa nối Supabase. Điền supabaseUrl và supabaseKey trong assets/config.js.</p>
+  <form class="box hide" id="login"><h2 style="margin:0">Đăng nhập quản lý</h2>
+    <label for="em">Email</label><input id="em" type="email" required autocomplete="username">
+    <label for="pw">Mật khẩu</label><input id="pw" type="password" required autocomplete="current-password">
+    <button class="btn" style="width:100%;margin-top:12px">Đăng nhập</button><p class="meta" id="lerr"></p></form>
+  <div class="hide" id="app">
+    <div class="tabs"><button class="tab on" data-v="add">Đăng cơ</button><button class="tab" data-v="cues">Cơ đang có</button><button class="tab" data-v="req">Yêu cầu mua</button></div>
+    <form class="box" id="v-add">
+      <label for="ph">Ảnh (chụp đủ cả cây, ngọn, tip, ren, logo, cán)</label><input id="ph" type="file" accept="image/*" multiple><div class="pv" id="pv"></div>
+      <label for="nm">Tên cơ</label><input id="nm" required placeholder="Predator REVO 12.4, ngọn carbon">
+      <div class="two"><div><label for="kd">Loại</label><select id="kd"><option value="lo">Cơ lỗ</option><option value="carom">Cơ carom</option><option value="pha">Cơ phá, nhảy</option><option value="ngon">Ngọn rời</option><option value="khac">Khác</option></select></div>
+      <div><label for="pr">Giá bán (đ)</label><input id="pr" required inputmode="numeric" placeholder="8500000"></div></div>
+      <div class="two"><div><label for="sh">Ngọn</label><input id="sh" placeholder="Carbon 12,4 mm"></div><div><label for="wt">Nặng</label><input id="wt" placeholder="19 oz"></div></div>
+      <label for="cd">Tình trạng</label><input id="cd" placeholder="Thẳng, tip mới thay">
+      <div class="two"><div><label for="ar">Khu vực (phường, tỉnh)</label><input id="ar" required placeholder="Phú Hội, Huế"></div><div><label for="pv2">Tỉnh</label><input id="pv2" value="Huế"></div></div>
+      <button type="button" class="btn alt sm" id="geo" style="margin-top:8px">Lấy vị trí hiện tại (làm tròn ~1 km)</button> <span class="meta" id="geot"></span>
+      <label for="vd">Link video TikTok</label><input id="vd" type="url" placeholder="https://www.tiktok.com/@chobida/video/...">
+      <label><input type="checkbox" id="vf" style="width:auto"> Đã kiểm định</label><input id="vn" placeholder="Tóm tắt kiểm định: thẳng, ren chặt, hàng chính hãng">
+      <h3 style="margin:16px 0 0;font-size:15px">Chủ cơ (chỉ quản lý thấy)</h3>
+      <div class="two"><div><label for="on">Tên chủ</label><input id="on"></div><div><label for="op">SĐT chủ</label><input id="op" inputmode="tel"></div></div>
+      <label for="of">Giá sàn chủ muốn nhận (đ)</label><input id="of" inputmode="numeric">
+      <button class="btn" style="width:100%;margin-top:14px" id="save">Đăng cơ</button><p class="meta" id="serr"></p>
+    </form>
+    <div class="box hide" id="v-cues"></div>
+    <div class="box hide" id="v-req"></div>
+  </div>
+</main>
+<script src="/assets/config.js"></script>
+<script src="/assets/supabase.js"></script>
+<script src="/assets/common.js"></script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  if(!CB.live){ $('nolive').classList.remove('hide'); return; }
+  var sb=CB.sb, files=[], geo=null;
+  async function boot(){ var s=(await sb.auth.getSession()).data.session;
+    $('login').classList.toggle('hide',!!s); $('app').classList.toggle('hide',!s); $('out').classList.toggle('hide',!s); }
+  $('login').onsubmit=async function(e){ e.preventDefault(); var r=await sb.auth.signInWithPassword({email:$('em').value,password:$('pw').value});
+    $('lerr').textContent=r.error?'Sai email hoặc mật khẩu.':''; boot(); };
+  $('out').onclick=async function(){ await sb.auth.signOut(); boot(); };
+  document.querySelectorAll('.tab').forEach(function(b){ b.onclick=function(){ document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');}); b.classList.add('on');
+    ['add','cues','req'].forEach(function(v){ $('v-'+v).classList.toggle('hide', v!==b.dataset.v); }); if(b.dataset.v==='cues') loadCues(); if(b.dataset.v==='req') loadReq(); }; });
+  function shrink(f){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ var s=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas');
+    c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); c.toBlob(ok,'image/jpeg',0.85); }; im.src=URL.createObjectURL(f); }); }
+  $('ph').onchange=function(e){ files=[].slice.call(e.target.files,0,10); $('pv').innerHTML=files.map(function(f){return '<img src="'+URL.createObjectURL(f)+'" alt="">';}).join(''); };
+  $('geo').onclick=function(){ navigator.geolocation.getCurrentPosition(function(p){ geo={lat:Math.round(p.coords.latitude*100)/100,lng:Math.round(p.coords.longitude*100)/100}; $('geot').textContent='Đã lấy vị trí.'; },function(){ $('geot').textContent='Không lấy được vị trí.'; }); };
+  function num(v){ v=String(v||'').replace(/[^0-9]/g,''); return v?parseInt(v,10):null; }
+  $('v-add').onsubmit=async function(e){ e.preventDefault(); var b=$('save'); b.disabled=true; $('serr').textContent='Đang tải ảnh...';
+    try{ var urls=[];
+      for(var i=0;i<files.length;i++){ var blob=await shrink(files[i]), path=new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.jpg';
+        var up=await sb.storage.from('anh-co').upload(path,blob,{contentType:'image/jpeg'}); if(up.error) throw up.error;
+        urls.push(sb.storage.from('anh-co').getPublicUrl(path).data.publicUrl); }
+      var row={ name:$('nm').value.trim(), kind:$('kd').value, price:num($('pr').value), shaft:$('sh').value||null, weight:$('wt').value||null, condition:$('cd').value||null,
+        area:$('ar').value.trim(), province:$('pv2').value||'Huế', lat:geo&&geo.lat, lng:geo&&geo.lng, photos:urls, video_url:$('vd').value||null,
+        verified:$('vf').checked, check_note:$('vn').value||null, owner_name:$('on').value||null, owner_phone:$('op').value||null, owner_floor:num($('of').value) };
+      var r=await sb.from('cues').insert(row).select('code').single(); if(r.error) throw r.error;
+      $('serr').innerHTML='Đã đăng, mã <b>'+r.data.code+'</b>. <a href="/co/?ma='+r.data.code+'" target="_blank">Xem trang</a>'; $('v-add').reset(); files=[]; $('pv').innerHTML=''; geo=null;
+    }catch(err){ $('serr').textContent='Lỗi: '+(err.message||err); } b.disabled=false; };
+  async function loadCues(){ var r=await sb.from('cues').select('*').order('created_at',{ascending:false}).limit(200);
+    if(r.error){ $('v-cues').textContent=r.error.message; return; }
+    $('v-cues').innerHTML=r.data.map(function(c){ return '<div class="row"><img src="'+CB.esc((c.photos||[])[0]||'')+'" alt=""><div style="flex:1;min-width:0"><b>'+CB.esc(c.code)+'</b> '+CB.esc(c.name)+'<div class="meta">'+CB.vnd(c.price)+' · '+c.status+(c.owner_name?' · chủ: '+CB.esc(c.owner_name)+' '+CB.esc(c.owner_phone||''):'')+'</div></div>'+
+      '<select class="sm" data-id="'+c.id+'" style="width:auto"><option value="live">Đang bán</option><option value="reserved">Có người giữ</option><option value="sold">Đã bán</option><option value="hidden">Ẩn</option></select></div>'; }).join('')||'Chưa có cơ.';
+    r.data.forEach(function(c){ var s=document.querySelector('select[data-id="'+c.id+'"]'); s.value=c.status;
+      s.onchange=async function(){ var u={status:s.value}; if(s.value==='sold'){ u.sold_at=new Date().toISOString(); u.sold_price=num(prompt('Giá bán thật (đ)?',c.price))||c.price; }
+        var x=await sb.from('cues').update(u).eq('id',c.id); if(x.error) alert(x.error.message); }; }); }
+  async function loadReq(){ var r=await sb.from('requests').select('*').order('created_at',{ascending:false}).limit(200);
+    if(r.error){ $('v-req').textContent=r.error.message; return; }
+    $('v-req').innerHTML=r.data.map(function(q){ return '<div class="row"><div style="flex:1"><b>'+(q.mode==='safe'?'Qua Chợ Bida':'Trực tiếp')+'</b> · '+CB.esc(q.cue_code)+' · '+CB.esc(q.name)+' · <a href="https://zalo.me/'+CB.esc(q.phone.replace(/[^0-9]/g,''))+'">'+CB.esc(q.phone)+'</a><div class="meta">'+CB.esc(q.message||'')+' · '+new Date(q.created_at).toLocaleString('vi-VN')+' · '+q.status+'</div></div></div>'; }).join('')||'Chưa có yêu cầu.'; }
+  boot();
+})();
+</script>
+</body>
+</html>
