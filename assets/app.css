@@ -36,3 +36,11 @@ input,textarea,select{width:100%;font:inherit;font-size:16px;border:1px solid #C
 .foot{background:var(--g2);color:#cfe0d7;font-size:13px;padding:24px 0;margin-top:24px}
 .foot a{color:#fff}
 .hide{display:none!important}
+
+.seg{display:inline-flex;background:#E6EDE9;border-radius:12px;padding:3px;margin:12px 0 4px}
+.seg button{border:0;background:none;font:inherit;font-weight:700;font-size:14px;padding:8px 16px;border-radius:9px;color:#0E4D3A;cursor:pointer}
+.seg button.on{background:#0E4D3A;color:#fff}
+.chips.brands .chip{font-size:12px}
+.badge.new{color:#fff;background:#0E4D3A}
+.badge.used{color:#0E4D3A;background:#E6EDE9}
+.card .brand{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#E8A33D}

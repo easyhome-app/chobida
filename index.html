@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chợ Bida | Mua bán, ký gửi cơ bida cũ miền Trung</title>
+<title>Chợ Bida | Cơ bida cũ và mới, ký gửi cơ miền Trung</title>
 <meta name="description" content="Chợ cơ bida cũ ở Huế, Đà Nẵng, miền Trung. Mua trực tiếp gần bạn hoặc mua qua Chợ Bida: kiểm định hàng thật, giữ cơ 3 ngày.">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,10 +18,12 @@
 </div></header>
 <div class="search"><div class="wrap">
   <label for="q" class="hide">Tìm cơ</label>
-  <input id="q" type="search" placeholder="Tìm cơ: Predator, Mezz, Libre...">
+  <input id="q" type="search" placeholder="Tìm theo hãng, mẫu, mã cơ: Predator, Mezz, C012...">
 </div></div>
 <main class="wrap">
+  <div class="seg" id="seg"><button class="on" data-c="all">Tất cả</button><button data-c="cu">Cơ cũ</button><button data-c="moi">Cơ mới</button></div>
   <div class="chips" id="chips"></div>
+  <div class="chips brands" id="brands"></div>
   <div class="tabs">
     <button class="tab on" data-tab="new">Mới nhất</button>
     <button class="tab" data-tab="near">Gần bạn</button>
@@ -39,12 +41,24 @@
 <script src="/assets/common.js"></script>
 <script>
 (function(){
-  var all=[], kind='all', tab='new', me=null, q='';
+  var all=[], kind='all', tab='new', me=null, q='', cond='all', brand='all';
   var chips=[['all','Tất cả'],['lo','Cơ lỗ'],['carom','Carom'],['pha','Phá, nhảy'],['ngon','Ngọn rời'],['chuoi','Chuôi rời']];
   document.getElementById('zalo').href = CB.zaloLink();
   var ch=document.getElementById('chips');
   chips.forEach(function(c){ var b=document.createElement('button'); b.className='chip'+(c[0]==='all'?' on':''); b.textContent=c[1];
     b.onclick=function(){ kind=c[0]; [].forEach.call(ch.children,function(x){x.classList.remove('on');}); b.classList.add('on'); draw(); }; ch.appendChild(b); });
+  var seg=document.getElementById('seg');
+  [].forEach.call(seg.children,function(b){ b.onclick=function(){ cond=b.dataset.c; [].forEach.call(seg.children,function(x){x.classList.remove('on');}); b.classList.add('on'); brand='all'; drawBrands(); draw(); }; });
+  // Hàng hãng: chỉ hiện hãng đang có cơ, kèm số lượng, xếp nhiều nhất trước
+  function drawBrands(){
+    var cnt={}; all.forEach(function(c){ if(cond==='all'||(cond==='moi')===!!c.is_new){ var k=c.brand||'Khác'; cnt[k]=(cnt[k]||0)+1; } });
+    var keys=Object.keys(cnt).sort(function(a,b){ return a==='Khác'?1:b==='Khác'?-1:cnt[b]-cnt[a]||a.localeCompare(b); });
+    var el=document.getElementById('brands'); el.innerHTML='';
+    if(keys.length<2){ el.classList.add('hide'); return; } el.classList.remove('hide');
+    [['all','Mọi hãng']].concat(keys.map(function(k){return [k,k+' ('+cnt[k]+')'];})).forEach(function(x){
+      var b=document.createElement('button'); b.className='chip'+(brand===x[0]?' on':''); b.textContent=x[1];
+      b.onclick=function(){ brand=x[0]; drawBrands(); draw(); }; el.appendChild(b); });
+  }
   document.querySelectorAll('.tab').forEach(function(b){ b.onclick=function(){
     document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); tab=b.dataset.tab;
     if(tab==='near' && !me) locate(); else draw(); }; });
@@ -57,7 +71,8 @@
       function(){ note.textContent='Bạn chưa cho phép dùng vị trí, đang xếp theo mới nhất.'; tab='new'; draw(); }, {timeout:10000, maximumAge:600000});
   }
   function draw(){
-    var list=all.filter(function(c){ return (kind==='all'||c.kind===kind) && (!q || (c.name+' '+(c.area||'')).toLowerCase().indexOf(q)>=0); });
+    var list=all.filter(function(c){ return (kind==='all'||c.kind===kind) && (cond==='all'||(cond==='moi')===!!c.is_new) &&
+      (brand==='all'||(c.brand||'Khác')===brand) && (!q || [c.name,c.brand,c.area,c.code].join(' ').toLowerCase().indexOf(q)>=0); });
     list.forEach(function(c){ c._d = me ? CB.km(me,c) : null; });
     if(tab==='ok') list=list.filter(function(c){return c.verified;});
     if(tab==='near' && me) list.sort(function(a,b){ return (a._d==null?1e9:a._d)-(b._d==null?1e9:b._d); });
@@ -67,13 +82,13 @@
     var g=document.getElementById('grid');
     g.innerHTML = list.length ? list.map(function(c){
       var ph = c.photos && c.photos[0] ? ' style="background-image:url(\''+CB.esc(c.photos[0])+'\')"' : '';
-      var badge = c.status==='sold' ? '<span class="badge sold">Đã bán</span>' : (c.verified?'<span class="badge">Đã kiểm định</span>':'');
+      var badge = (c.is_new?'<span class="badge new">Mới</span> ':'<span class="badge used">Cũ</span> ')+(c.status==='sold' ? '<span class="badge sold">Đã bán</span>' : (c.verified?'<span class="badge">Đã kiểm định</span>':''));
       return '<a class="card" href="/co/?ma='+encodeURIComponent(c.code)+'"><div class="ph"'+ph+'></div><div style="min-width:0">'+
-        '<h3>'+CB.esc(c.name)+'</h3><div class="price">'+CB.vnd(c.status==='sold'&&c.sold_price?c.sold_price:c.price)+'</div>'+
+        (c.brand?'<div class="brand">'+CB.esc(c.brand)+'</div>':'')+'<h3>'+CB.esc(c.name)+'</h3><div class="price">'+CB.vnd(c.status==='sold'&&c.sold_price?c.sold_price:c.price)+'</div>'+
         '<div class="meta">'+CB.esc(c.area)+(c._d!=null?' · '+CB.kmText(c._d):'')+' · Mã '+CB.esc(c.code)+'</div>'+badge+'</div></a>';
     }).join('') : '<p class="note">Chưa có cây cơ nào khớp.</p>';
   }
-  CB.listCues().then(function(d){ all=d; draw(); }).catch(function(){ document.getElementById('note').textContent='Không tải được danh sách cơ, thử lại sau.'; });
+  CB.listCues().then(function(d){ all=d; drawBrands(); draw(); }).catch(function(){ document.getElementById('note').textContent='Không tải được danh sách cơ, thử lại sau.'; });
 })();
 </script>
 </body>

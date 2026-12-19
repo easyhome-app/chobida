@@ -23,7 +23,8 @@ create table if not exists public.cues (
   code text not null unique default ('C' || lpad(nextval('public.cue_no')::text, 3, '0')),
   name text not null,                       -- Predator REVO 12.4, ngọn carbon
   kind text not null default 'lo' check (kind in ('lo', 'carom', 'pha', 'ngon', 'chuoi', 'khac')),
-  brand text,
+  brand text,                               -- hãng: Predator, Fury, Cuetec...
+  is_new boolean not null default false,    -- true = cơ mới nguyên hộp, false = cơ cũ
   shaft text,                               -- Carbon 12,4 mm
   weight text,                              -- 19 oz
   condition text,                           -- Thẳng, tip mới thay
@@ -48,12 +49,13 @@ create table if not exists public.cues (
   created_at timestamptz not null default now()
 );
 create index if not exists cues_status_idx on public.cues(status, created_at desc);
+create index if not exists cues_brand_idx on public.cues(brand);
 
 -- Thông tin công khai (không có thông tin chủ cơ)
 create or replace view public.cues_public with (security_invoker = false) as
   select id, code, name, kind, brand, shaft, weight, condition, description, price, area, province,
          lat, lng, photos, video_url, verified, check_note, allow_direct, allow_safe, status,
-         sold_price, sold_at, created_at
+         sold_price, sold_at, created_at, is_new
   from public.cues where status in ('live', 'reserved', 'sold');
 grant select on public.cues_public to anon, authenticated;
 

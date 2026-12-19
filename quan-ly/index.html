@@ -22,6 +22,8 @@
     <div class="tabs"><button class="tab on" data-v="add">Đăng cơ</button><button class="tab" data-v="cues">Cơ đang có</button><button class="tab" data-v="req">Yêu cầu mua</button></div>
     <form class="box" id="v-add">
       <label for="ph">Ảnh (chụp đủ cả cây, ngọn, tip, ren, logo, cán)</label><input id="ph" type="file" accept="image/*" multiple><div class="pv" id="pv"></div>
+      <div class="seg" id="cond"><button type="button" class="on" data-v="0">Cơ cũ (ký gửi)</button><button type="button" data-v="1">Cơ mới</button></div>
+      <label for="br">Hãng</label><input id="br" list="brl" required placeholder="Chọn hoặc gõ tên hãng"><datalist id="brl"></datalist>
       <label for="nm">Tên cơ</label><input id="nm" required placeholder="Predator REVO 12.4, ngọn carbon">
       <div class="two"><div><label for="kd">Loại</label><select id="kd"><option value="lo">Cơ lỗ</option><option value="carom">Cơ carom</option><option value="pha">Cơ phá, nhảy</option><option value="ngon">Ngọn rời</option><option value="chuoi">Chuôi rời</option><option value="khac">Khác</option></select></div>
       <div><label for="pr">Giá bán (đ)</label><input id="pr" required inputmode="numeric" placeholder="8500000"></div></div>
@@ -59,13 +61,18 @@
     c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); c.toBlob(ok,'image/jpeg',0.85); }; im.src=URL.createObjectURL(f); }); }
   $('ph').onchange=function(e){ files=[].slice.call(e.target.files,0,10); $('pv').innerHTML=files.map(function(f){return '<img src="'+URL.createObjectURL(f)+'" alt="">';}).join(''); };
   $('geo').onclick=function(){ navigator.geolocation.getCurrentPosition(function(p){ geo={lat:Math.round(p.coords.latitude*100)/100,lng:Math.round(p.coords.longitude*100)/100}; $('geot').textContent='Đã lấy vị trí.'; },function(){ $('geot').textContent='Không lấy được vị trí.'; }); };
+  var isNew=false;
+  $('brl').innerHTML=CB.BRANDS.map(function(b){return '<option value="'+b+'">';}).join('');
+  [].forEach.call($('cond').children,function(b){ b.onclick=function(){ isNew=b.dataset.v==='1'; [].forEach.call($('cond').children,function(x){x.classList.remove('on');}); b.classList.add('on');
+    if(isNew){ $('cd').value=$('cd').value||'Mới nguyên hộp, chính hãng'; } }; });
+  function brandName(v){ v=(v||'').trim(); var m=CB.BRANDS.filter(function(b){return b.toLowerCase()===v.toLowerCase();})[0]; return m||v||null; }
   function num(v){ v=String(v||'').replace(/[^0-9]/g,''); return v?parseInt(v,10):null; }
   $('v-add').onsubmit=async function(e){ e.preventDefault(); var b=$('save'); b.disabled=true; $('serr').textContent='Đang tải ảnh...';
     try{ var urls=[];
       for(var i=0;i<files.length;i++){ var blob=await shrink(files[i]), path=new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.jpg';
         var up=await sb.storage.from('anh-co').upload(path,blob,{contentType:'image/jpeg'}); if(up.error) throw up.error;
         urls.push(sb.storage.from('anh-co').getPublicUrl(path).data.publicUrl); }
-      var row={ name:$('nm').value.trim(), kind:$('kd').value, price:num($('pr').value), shaft:$('sh').value||null, weight:$('wt').value||null, condition:$('cd').value||null,
+      var row={ name:$('nm').value.trim(), kind:$('kd').value, brand:brandName($('br').value), is_new:isNew, price:num($('pr').value), shaft:$('sh').value||null, weight:$('wt').value||null, condition:$('cd').value||null,
         area:$('ar').value.trim(), province:$('pv2').value||'Huế', lat:geo&&geo.lat, lng:geo&&geo.lng, photos:urls, video_url:$('vd').value||null,
         verified:$('vf').checked, check_note:$('vn').value||null, owner_name:$('on').value||null, owner_phone:$('op').value||null, owner_floor:num($('of').value) };
       var r=await sb.from('cues').insert(row).select('code').single(); if(r.error) throw r.error;
