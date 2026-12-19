@@ -12,17 +12,22 @@
     { code:'C004', name:'Libre carom 3 băng', kind:'carom', brand:'Libre', is_new:false, shaft:'Maple 11,8 mm', weight:'18 oz', condition:'Thẳng', price:3500000, area:'Đông Hà, Quảng Trị', province:'Quảng Trị', lat:16.82, lng:107.10, verified:false, status:'sold', sold_price:3300000, photos:[], allow_direct:true, allow_safe:true }
     ,{ code:'C005', name:'Cuetec Cynergy 15K, ngọn carbon 12,5', kind:'lo', brand:'Cuetec', is_new:true, shaft:'Carbon 12,5 mm', weight:'19 oz', condition:'Mới nguyên hộp, bảo hành hãng', price:16500000, area:'Chợ Bida, Huế', province:'Huế', verified:true, check_note:'Hàng mới chính hãng, có tem', status:'live', photos:[], allow_direct:true, allow_safe:true }
   ];
-  function vnd(n){ return (n||0).toLocaleString('vi-VN') + 'đ'; }
+  function vnd(n){ return n ? n.toLocaleString('vi-VN') + 'đ' : 'Liên hệ báo giá'; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function km(a,b){ if(!a||!b||a.lat==null||b.lat==null) return null; var R=6371,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;
     var x=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2); return 2*R*Math.asin(Math.sqrt(x)); }
   function kmText(d){ if(d==null) return ''; return d<1 ? 'dưới 1 km' : 'cách ' + (d<10 ? d.toFixed(1).replace('.',',') : Math.round(d)) + ' km'; }
+  // Danh mục cơ mới của đối tác: file tĩnh assets/co-moi.json (mã M001...)
+  var newP=null;
+  function listNew(){ if(!newP) newP=fetch('/assets/co-moi.json').then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}); return newP; }
   async function listCues(){
-    if(!live) return DEMO.slice();
-    var r = await sb.from('cues_public').select('*').order('created_at',{ascending:false}).limit(200);
-    if(r.error) throw r.error; return r.data;
+    var nw = await listNew();
+    if(!live) return DEMO.concat(nw);
+    var r = await sb.from('cues_public').select('*').order('created_at',{ascending:false}).limit(500);
+    if(r.error) throw r.error; return r.data.concat(nw);
   }
   async function getCue(code){
+    if(/^M\d+$/.test(code)){ var nw=await listNew(); return nw.find(function(c){return c.code===code;})||null; }
     if(!live) return DEMO.find(function(c){return c.code===code;})||null;
     var r = await sb.from('cues_public').select('*').eq('code',code).maybeSingle();
     if(r.error) throw r.error; return r.data;

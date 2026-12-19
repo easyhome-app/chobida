@@ -33,7 +33,7 @@
   <div class="grid" id="grid"></div>
 </main>
 <footer class="foot"><div class="wrap">
-  <b>Chợ Bida</b> · chobida.vn · Mua bán, ký gửi cơ bida cũ miền Trung.<br>
+  <b>Chợ Bida</b> · chobida.vn · Cơ bida mới chính hãng và cơ cũ ký gửi miền Trung.<br>
   Mua qua Chợ Bida: cơ được kiểm định, người mua giữ cơ 3 ngày, không đúng phiếu kiểm định thì hoàn tiền.
 </div></footer>
 <script src="/assets/config.js"></script>
@@ -41,14 +41,14 @@
 <script src="/assets/common.js"></script>
 <script>
 (function(){
-  var all=[], kind='all', tab='new', me=null, q='', cond='all', brand='all';
+  var all=[], shown=48, kind='all', tab='new', me=null, q='', cond='all', brand='all';
   var chips=[['all','Tất cả'],['lo','Cơ lỗ'],['carom','Carom'],['pha','Phá, nhảy'],['ngon','Ngọn rời'],['chuoi','Chuôi rời']];
   document.getElementById('zalo').href = CB.zaloLink();
   var ch=document.getElementById('chips');
   chips.forEach(function(c){ var b=document.createElement('button'); b.className='chip'+(c[0]==='all'?' on':''); b.textContent=c[1];
-    b.onclick=function(){ kind=c[0]; [].forEach.call(ch.children,function(x){x.classList.remove('on');}); b.classList.add('on'); draw(); }; ch.appendChild(b); });
+    b.onclick=function(){ kind=c[0]; reset(); [].forEach.call(ch.children,function(x){x.classList.remove('on');}); b.classList.add('on'); draw(); }; ch.appendChild(b); });
   var seg=document.getElementById('seg');
-  [].forEach.call(seg.children,function(b){ b.onclick=function(){ cond=b.dataset.c; [].forEach.call(seg.children,function(x){x.classList.remove('on');}); b.classList.add('on'); brand='all'; drawBrands(); draw(); }; });
+  [].forEach.call(seg.children,function(b){ b.onclick=function(){ cond=b.dataset.c; [].forEach.call(seg.children,function(x){x.classList.remove('on');}); b.classList.add('on'); brand='all'; reset(); drawBrands(); draw(); }; });
   // Hàng hãng: chỉ hiện hãng đang có cơ, kèm số lượng, xếp nhiều nhất trước
   function drawBrands(){
     var cnt={}; all.forEach(function(c){ if(cond==='all'||(cond==='moi')===!!c.is_new){ var k=c.brand||'Khác'; cnt[k]=(cnt[k]||0)+1; } });
@@ -57,12 +57,12 @@
     if(keys.length<2){ el.classList.add('hide'); return; } el.classList.remove('hide');
     [['all','Mọi hãng']].concat(keys.map(function(k){return [k,k+' ('+cnt[k]+')'];})).forEach(function(x){
       var b=document.createElement('button'); b.className='chip'+(brand===x[0]?' on':''); b.textContent=x[1];
-      b.onclick=function(){ brand=x[0]; drawBrands(); draw(); }; el.appendChild(b); });
+      b.onclick=function(){ brand=x[0]; reset(); drawBrands(); draw(); }; el.appendChild(b); });
   }
   document.querySelectorAll('.tab').forEach(function(b){ b.onclick=function(){
     document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); tab=b.dataset.tab;
     if(tab==='near' && !me) locate(); else draw(); }; });
-  document.getElementById('q').oninput=function(e){ q=e.target.value.trim().toLowerCase(); draw(); };
+  document.getElementById('q').oninput=function(e){ q=e.target.value.trim().toLowerCase(); reset(); draw(); };
   function locate(){
     var note=document.getElementById('note');
     if(!navigator.geolocation){ note.textContent='Điện thoại không cho lấy vị trí, đang xếp theo mới nhất.'; draw(); return; }
@@ -79,18 +79,20 @@
     list.sort(function(a,b){ return (a.status==='sold')-(b.status==='sold'); });
     var note=document.getElementById('note');
     if(!CB.live) note.textContent='Đang hiện dữ liệu mẫu.'; else if(tab!=='near'||me) note.textContent=list.length+' cây cơ';
-    var g=document.getElementById('grid');
+    var g=document.getElementById('grid'), total=list.length; list=list.slice(0,shown);
     g.innerHTML = list.length ? list.map(function(c){
-      var ph = c.photos && c.photos[0] ? ' style="background-image:url(\''+CB.esc(c.photos[0])+'\')"' : '';
+      var ph = c.photos && c.photos[0] ? '<img loading="lazy" src="'+CB.esc(c.photos[0])+'" alt="">' : '';
       var badge = (c.is_new?'<span class="badge new">Mới</span> ':'<span class="badge used">Cũ</span> ')+(c.status==='sold' ? '<span class="badge sold">Đã bán</span>' : (c.verified?'<span class="badge">Đã kiểm định</span>':''));
-      return '<a class="card" href="/co/?ma='+encodeURIComponent(c.code)+'"><div class="ph"'+ph+'></div><div style="min-width:0">'+
+      return '<a class="card" href="/co/?ma='+encodeURIComponent(c.code)+'"><div class="ph">'+ph+'</div><div style="min-width:0">'+
         (c.brand?'<div class="brand">'+CB.esc(c.brand)+'</div>':'')+'<h3>'+CB.esc(c.name)+'</h3><div class="price">'+CB.vnd(c.status==='sold'&&c.sold_price?c.sold_price:c.price)+'</div>'+
         '<div class="meta">'+CB.esc(c.area)+(c._d!=null?' · '+CB.kmText(c._d):'')+' · Mã '+CB.esc(c.code)+'</div>'+badge+'</div></a>';
-    }).join('') : (all.length ? '<p class="note">Chưa có cây cơ nào khớp. Thử bỏ bớt bộ lọc.</p>' :
+    }).join('') + (total>shown?'<button class="btn alt" id="more" style="grid-column:1/-1;margin:8px auto">Xem thêm ('+(total-shown)+' cây)</button>':'') : (all.length ? '<p class="note">Chưa có cây cơ nào khớp. Thử bỏ bớt bộ lọc.</p>' :
       '<div class="box" style="grid-column:1/-1;text-align:center;padding:28px 16px"><b style="font-size:17px">Chợ Bida đang nhận cơ ký gửi đầu tiên</b>'+
       '<p class="meta" style="margin:8px 0 16px">Bạn có cơ cũ muốn bán? Gửi ảnh qua Zalo, Chợ Bida kiểm định và đăng bán giúp bạn.</p>'+
       '<a class="btn" href="'+CB.zaloLink()+'">Ký gửi cơ qua Zalo</a></div>');
   }
+  document.getElementById('grid').addEventListener('click',function(e){ if(e.target.id==='more'){ shown+=48; draw(); } });
+  function reset(){ shown=48; }
   CB.listCues().then(function(d){ all=d; drawBrands(); draw(); }).catch(function(){ document.getElementById('note').textContent='Không tải được danh sách cơ, thử lại sau.'; });
 })();
 </script>

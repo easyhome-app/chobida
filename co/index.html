@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cơ bida cũ | Chợ Bida</title>
+<title>Cơ bida | Chợ Bida</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -81,18 +81,21 @@
     $('specs').innerHTML=sp.map(function(x){return '<div><small>'+x[0]+'</small><b>'+CB.esc(x[1])+'</b></div>';}).join('');
     if(c.verified){ $('check').classList.remove('hide'); $('check').innerHTML='<span class="badge">Đã kiểm định</span> '+CB.esc(c.check_note||'Chợ Bida đã kiểm tra độ thẳng, tip, ren và hàng thật.'); }
     if(c.status!=='live'){ $('buy').innerHTML='<p class="box">'+(c.status==='sold'?'Cây này đã bán. ':'Cây này đang có người giữ. ')+'<a href="/">Xem cơ khác</a></p>'; }
+    if(c.partner){ document.querySelector('#page .box[style*="display:flex"]').innerHTML='<div><b>Hàng mới chính hãng</b><div class="meta">Chợ Bida xác nhận còn hàng, báo giá và thời gian giao qua Zalo</div></div>';
+      $('optSafe').innerHTML='<b>Đặt hàng qua Chợ Bida</b> · hàng mới chính hãng<br><span class="meta">Gửi yêu cầu, Chợ Bida gọi lại xác nhận còn hàng và giá trong ngày. Đặt cọc sau khi xác nhận.</span>';
+      $('hero').style.objectFit='contain'; $('hero').style.background='#fff'; }
     if(!c.allow_direct) $('optDirect').classList.add('hide');
     if(!c.allow_safe) $('optSafe').classList.add('hide');
   }).catch(function(){ $('msg').textContent='Không tải được, thử lại sau.'; });
   function open(m){ mode=m; $('form').classList.remove('hide'); $('done').classList.add('hide');
-    $('ftitle').textContent = m==='direct' ? 'Mua trực tiếp' : 'Mua qua Chợ Bida';
-    $('fdesc').textContent = m==='direct' ? 'Chợ Bida gọi lại qua Zalo để hẹn giờ xem cơ.' : 'Gửi xong bạn nhận mã VietQR đặt cọc '+CB.C.depositPercent+'%. Hoàn 100% nếu cơ không đạt kiểm định.';
+    $('ftitle').textContent = m==='direct' ? 'Mua trực tiếp' : (cue.partner?'Đặt hàng':'Mua qua Chợ Bida');
+    $('fdesc').textContent = m==='direct' ? 'Chợ Bida gọi lại qua Zalo để hẹn giờ xem cơ.' : cue.partner ? 'Chợ Bida nhắn Zalo xác nhận còn hàng và báo giá.' : 'Gửi xong bạn nhận mã VietQR đặt cọc '+CB.C.depositPercent+'%. Hoàn 100% nếu cơ không đạt kiểm định.';
     $('form').scrollIntoView({behavior:'smooth',block:'start'}); }
   $('optDirect').onclick=function(){open('direct');}; $('optSafe').onclick=function(){open('safe');};
   $('form').onsubmit=function(e){ e.preventDefault(); var b=$('fsend'); b.disabled=true;
     CB.sendRequest({ cue_id:cue.id||null, cue_code:cue.code, mode:mode, name:$('fn').value.trim(), phone:$('fp').value.trim(), message:$('fm').value.trim()||null, status:'new' })
     .then(function(){ $('form').classList.add('hide'); var d=$('done'); d.classList.remove('hide');
-      if(mode==='direct'){ d.innerHTML='<b style="color:var(--g)">Đã gửi yêu cầu.</b><p>Chợ Bida sẽ gọi lại qua Zalo để hẹn xem cơ. Cần gấp thì nhắn Zalo <a href="'+CB.zaloLink()+'">'+CB.esc(CB.C.zalo)+'</a>.</p>'; return; }
+      if(mode==='direct'||cue.partner||!cue.price){ if(mode!=='direct'){ d.innerHTML='<b style="color:var(--g)">Đã gửi yêu cầu đặt hàng.</b><p>Chợ Bida sẽ nhắn Zalo xác nhận còn hàng, giá và thời gian giao. Cần gấp thì nhắn Zalo <a href="'+CB.zaloLink()+'">'+CB.esc(CB.C.zalo)+'</a>.</p>'; return; } d.innerHTML='<b style="color:var(--g)">Đã gửi yêu cầu.</b><p>Chợ Bida sẽ gọi lại qua Zalo để hẹn xem cơ. Cần gấp thì nhắn Zalo <a href="'+CB.zaloLink()+'">'+CB.esc(CB.C.zalo)+'</a>.</p>'; return; }
       var k=CB.C.bank, dep=Math.round(cue.price*CB.C.depositPercent/100/1000)*1000, memo=k.memoPrefix+' '+cue.code;
       var qr='https://img.vietqr.io/image/'+k.bin+'-'+k.account+'-compact2.png?amount='+dep+'&addInfo='+encodeURIComponent(memo)+'&accountName='+encodeURIComponent(k.holder);
       d.innerHTML='<b style="color:var(--g)">Đã giữ yêu cầu của bạn.</b><p>Chuyển cọc <b>'+CB.vnd(dep)+'</b>, nội dung <b>'+CB.esc(memo)+'</b>. Chợ Bida xác nhận qua Zalo, kiểm định cơ rồi hẹn giao.</p><img src="'+qr+'" alt="Mã VietQR đặt cọc" style="width:260px;margin:auto"><p class="meta">'+k.name+' · '+k.account+' · '+k.holder+'</p>';
