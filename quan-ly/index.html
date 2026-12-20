@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Quản lý | Chợ Bida</title>
 <link rel="icon" href="/favicon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=20261220d">
+<link rel="stylesheet" href="/assets/app.css?v=20261220e">
 <style>.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:var(--soft)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sm{height:38px;font-size:13px;padding:0 10px;border-radius:10px}.pv{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pv img{width:64px;height:64px;object-fit:cover;border-radius:8px}</style>
 </head>
@@ -47,10 +47,10 @@
     <div class="hide" id="v-rv"></div>
   </div>
 </main>
-<script src="/assets/config.js?v=20261220d"></script>
-<script src="/assets/supabase.js?v=20261220d"></script>
-<script src="/assets/common.js?v=20261220d"></script>
-<script src="/assets/flow.js?v=20261220d"></script>
+<script src="/assets/config.js?v=20261220e"></script>
+<script src="/assets/supabase.js?v=20261220e"></script>
+<script src="/assets/common.js?v=20261220e"></script>
+<script src="/assets/flow.js?v=20261220e"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
@@ -176,7 +176,7 @@
         '<p style="margin:8px 0 2px"><b>'+CB.esc(c.code)+' · '+CB.esc(c.brand||'')+' · '+CB.esc(c.name)+'</b> · '+CB.vnd(c.price)+'</p>'+
         '<div class="meta">'+CB.esc(CB.KIND[c.kind]||c.kind)+' · '+CB.esc(c.condition||'')+' · '+CB.esc(c.area)+' · Ngọn: '+CB.esc(c.shaft||'-')+' · Nặng: '+CB.esc(c.weight||'-')+'</div>'+
         '<div class="meta">Đầu ngọn: '+CB.esc(c.tip_mm||'-')+' · Ren: '+CB.esc(c.joint||'-')+' · Năm mua: '+CB.esc(c.bought_year||'-')+' · Lỗi: '+CB.esc(c.defects||'-')+'</div>'+
-        (c.video_url?'<div class="meta"><a target="_blank" rel="noopener" href="'+CB.esc(c.video_url)+'">Xem video lăn cơ</a></div>':'<div class="meta" style="color:#A33">Chưa có video</div>')+
+        (c.video_url?'<div class="meta"><a target="_blank" rel="noopener" href="'+CB.esc(c.video_url)+'">Xem video quay cơ</a></div>':'<div class="meta" style="color:#A33">Chưa có video</div>')+
         (c.want_point?'<div class="meta" style="color:#B07A20"><b>Người bán muốn mang cơ đến Điểm Chợ Bida.</b> Hẹn ngày nhận, test xong mới tick "Đang ở Điểm Huế".</div>':'')+
         (c.description?'<div class="meta">'+CB.esc(c.description)+'</div>':'')+
         '<div class="meta">Người bán: <b>'+CB.esc(c.owner_name||'')+'</b> · <a href="https://zalo.me/'+CB.esc((c.owner_phone||'').replace(/[^0-9]/g,''))+'" target="_blank">'+CB.esc(c.owner_phone||'')+'</a> · Cho chọn: '+(c.allow_direct?'trực tiếp ':'')+(c.allow_safe?'qua Chợ Bida':'')+'</div>'+

@@ -8,9 +8,9 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261220d">
-<link rel="stylesheet" href="/assets/home.css?v=20261220d">
-<link rel="stylesheet" href="/assets/shop.css?v=20261220d">
+<link rel="stylesheet" href="/assets/app.css?v=20261220e">
+<link rel="stylesheet" href="/assets/home.css?v=20261220e">
+<link rel="stylesheet" href="/assets/shop.css?v=20261220e">
 <style>
 .sell{max-width:760px!important;padding-top:28px!important;padding-bottom:40px!important}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 22px}
@@ -120,7 +120,7 @@
       <label class="btn line pick" for="ph">+ Thêm ảnh</label><input id="ph" type="file" accept="image/*" multiple class="hide">
       <div id="vGrp">
       <label for="vdl">Link video <span class="hint" id="vReq">*</span></label>
-      <p class="hint" style="margin:0 0 6px" id="vTip">10 đến 60 giây, quay liền: lăn ngọn và chuôi trên mặt bàn, vặn ren, quay cận đầu tip và logo. Đăng lên YouTube (để "Không công khai" cũng được), TikTok, Facebook hoặc Google Drive rồi dán link vào đây.</p>
+      <p class="hint" style="margin:0 0 6px" id="vTip">Quay bằng điện thoại 10 đến 60 giây, quay liền một mạch: quay quanh toàn thân cây cơ, vặn ngọn vào chuôi, quay cận đầu tip, khớp ren và logo. Không cần con lăn hay dụng cụ gì. Đăng lên YouTube (để "Không công khai" cũng được), TikTok, Facebook hoặc Google Drive rồi dán link vào đây.</p>
       <input id="vdl" type="url" placeholder="https://youtu.be/... hoặc https://www.tiktok.com/...">
       <p class="hint" id="vInfo"></p>
       </div>
@@ -167,10 +167,10 @@
 </main>
 <datalist id="provs"><option>Huế</option><option>Đà Nẵng</option><option>Quảng Trị</option><option>Quảng Bình</option><option>Quảng Nam</option><option>Quảng Ngãi</option><option>Hà Tĩnh</option><option>Nghệ An</option><option>Bình Định</option><option>Gia Lai</option><option>Khánh Hòa</option><option>Hà Nội</option><option>TP Hồ Chí Minh</option></datalist>
 
-<script src="/assets/config.js?v=20261220d"></script>
-<script src="/assets/supabase.js?v=20261220d"></script>
-<script src="/assets/common.js?v=20261220d"></script>
-<script src="/assets/rate.js?v=20261220d"></script>
+<script src="/assets/config.js?v=20261220e"></script>
+<script src="/assets/supabase.js?v=20261220e"></script>
+<script src="/assets/common.js?v=20261220e"></script>
+<script src="/assets/rate.js?v=20261220e"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id);};
@@ -273,7 +273,7 @@
     $('nmL').textContent=acc?'Tên món hàng':k==='ngon'?'Tên ngọn':k==='chuoi'?'Tên chuôi':'Tên mẫu cơ';
     $('nm').placeholder=acc?(ACC_NAME[k]||''):k==='ngon'?'Ví dụ: Ngọn Predator Revo 12,4':k==='chuoi'?'Ví dụ: Chuôi Mezz EC7':'Ví dụ: Mezz EC7';
     $('vReq').textContent=acc?'(không bắt buộc)':'*';
-    $('vTip').textContent=acc?'Nếu có video thì dán link, giúp bán nhanh hơn.':'10 đến 60 giây, quay liền: lăn ngọn và chuôi trên mặt bàn, vặn ren, quay cận đầu tip và logo. Đăng lên YouTube (để "Không công khai" cũng được), TikTok, Facebook hoặc Google Drive rồi dán link vào đây.';
+    $('vTip').textContent=acc?'Nếu có video thì dán link, giúp bán nhanh hơn.':'Quay bằng điện thoại 10 đến 60 giây, quay liền một mạch: quay quanh toàn thân cây cơ, vặn ngọn vào chuôi, quay cận đầu tip, khớp ren và logo. Không cần con lăn hay dụng cụ gì. Đăng lên YouTube (để "Không công khai" cũng được), TikTok, Facebook hoặc Google Drive rồi dán link vào đây.';
     $('phNeed').textContent='(ít nhất '+minPics()+', tối đa 10, ảnh đầu làm ảnh bìa)';
     $('phTip').textContent=acc?'Nên chụp toàn cảnh, cận logo, tem và chỗ trầy (nếu có). Càng nhiều ảnh rõ, người mua càng tin.':'Nên chụp nhiều góc: toàn thân cây cơ, đầu tip, khớp ren, logo hoặc số serial, tay cầm, vết xước (nếu có). Càng nhiều ảnh rõ, người mua càng tin.'; }
   $('sDiff').onchange=applyKind;
@@ -307,7 +307,7 @@
     if(full && $('sDiff').checked && !$('sb').value.trim()){ $('cErr').textContent='Điền hãng ngọn.'; $('sb').focus(); return; }
     var vlink=$('vdl').value.trim();
     if(vlink && !/^https:\/\/([a-z0-9-]+\.)*(youtube\.com|youtu\.be|tiktok\.com|facebook\.com|fb\.watch|drive\.google\.com)\//i.test(vlink)){ $('cErr').textContent='Link video cần là YouTube, TikTok, Facebook hoặc Google Drive.'; return; }
-    if(!acc && !vlink){ $('cErr').textContent='Cần link video lăn cơ.'; return; }
+    if(!acc && !vlink){ $('cErr').textContent='Cần link video quay cơ.'; return; }
     if((full||k==='ngon') && !$('tp').value.trim()){ $('cErr').textContent='Điền đường kính đầu ngọn.'; return; }
     if(!acc && !$('jt').value){ $('cErr').textContent='Chọn kiểu ren.'; return; }
     if((!acc && !$('yr').value.trim())||!$('df').value.trim()){ $('cErr').textContent='Điền năm mua và lỗi đã biết (ghi "Không có" nếu không có).'; return; }
