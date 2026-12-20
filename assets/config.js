@@ -6,5 +6,9 @@ window.CHOBIDA = {
   zalo: '0789466686',
   feePercent: 10,    // phí mua qua Chợ Bida, người bán trả
   depositPercent: 10,
+  holdDays: 3,       // khách có 3 ngày kiểm tra trước khi Chợ Bida chuyển tiền cho người bán
+  // Phí test cơ (đặt riêng). Mua hàng cũ qua Chợ Bida thì được test miễn phí.
+  testFees: [ [5000000, 100000], [20000000, 200000], [Infinity, 300000] ],
+  testFarFee: 50000, // ngoài nội thành
   bank: { bin: '970441', name: 'VIB', account: '012323456', holder: 'NGUYEN DUY HIEN', memoPrefix: 'CHOBIDA' }
 };

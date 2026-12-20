@@ -2,7 +2,8 @@
   var C = window.CHOBIDA || {};
   var live = !!(C.supabaseUrl && C.supabaseKey && window.supabase);
   var sb = live ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey) : null;
-  var KIND = { lo:'Cơ lỗ', carom:'Cơ carom', pha:'Cơ phá, nhảy', ngon:'Ngọn rời', chuoi:'Chuôi rời', khac:'Khác' };
+  var KIND = { lo:'Cơ lỗ', carom:'Cơ carom', pha:'Cơ phá, nhảy', ngon:'Ngọn rời', chuoi:'Chuôi rời', pk_lo:'Lơ (phấn)', pk_tip:'Tip, đầu cơ', pk_bao:'Bao, hộp cơ', pk_gang:'Găng tay', pk_noi:'Nối cơ', khac:'Phụ kiện khác' };
+  function isAcc(k){ return /^pk_/.test(k||'') || k==='khac'; }
   // Hãng cơ phổ biến ở Việt Nam (tên hãng là thông tin chung). Thêm hãng mới vào đây.
   var BRANDS = ['Predator','Mezz','Cuetec','Fury','Peri','Jacoby','Longoni','Tarik','How','JFlowers','Dragon','Poison','Lucasi','Mit','Universal','Leadsuper','Cuppa','Dufferin','Infinity','Viking','Meucci','McDermott','Schon','Rhino','Libre','Molinari','Adam','Konllen','Khác'];
   var DEMO = [
@@ -19,7 +20,7 @@
   function kmText(d){ if(d==null) return ''; return d<1 ? 'dưới 1 km' : 'cách ' + (d<10 ? d.toFixed(1).replace('.',',') : Math.round(d)) + ' km'; }
   // Danh mục cơ mới của đối tác: file tĩnh assets/co-moi.json (mã M001...)
   var newP=null;
-  function listNew(){ if(!newP) newP=fetch('/assets/co-moi.json').then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}); return newP; }
+  function listNew(){ if(!newP) newP=fetch('/assets/co-moi.json').then(function(r){return r.ok?r.json():[];}).then(function(a){return a.filter(function(c){return !c.hidden;});}).catch(function(){return [];}); return newP; }
   async function listCues(){
     var nw = await listNew();
     if(!live) return DEMO.concat(nw);
@@ -37,5 +38,30 @@
     var r = await sb.from('requests').insert(req); if(r.error) throw r.error;
   }
   function zaloLink(text){ return 'https://zalo.me/' + (C.zalo||''); }
-  window.CB = { C:C, live:live, sb:sb, KIND:KIND, BRANDS:BRANDS, vnd:vnd, esc:esc, km:km, kmText:kmText, listCues:listCues, getCue:getCue, sendRequest:sendRequest, zaloLink:zaloLink };
+  // Giỏ hàng (chỉ hàng mới). Hàng cũ đi luồng mua qua Chợ Bida riêng, mỗi đơn một món.
+  var CK='cb_cart';
+  function cart(){ try{ return JSON.parse(localStorage.getItem(CK))||[]; }catch(e){ return []; } }
+  function saveCart(a){ localStorage.setItem(CK, JSON.stringify(a)); badge(); }
+  function addCart(c,qty){ var a=cart(), f=a.find(function(x){return x.code===c.code;});
+    if(f) f.qty=Math.min(10,f.qty+(qty||1)); else a.push({code:c.code,name:c.name,price:c.price||0,brand:c.brand||'',img:(c.photos&&c.photos[0])||'',url:c.url||('/co/?ma='+c.code),qty:qty||1});
+    saveCart(a); }
+  function badge(){ var n=cart().reduce(function(s,x){return s+x.qty;},0);
+    document.querySelectorAll('[data-cart-n]').forEach(function(el){ el.textContent=n; el.classList.toggle('hide',!n); }); }
+  document.addEventListener('DOMContentLoaded', badge);
+  function digits(s){ return String(s||'').replace(/\D/g,''); }
+  async function placeOrder(o){
+    if(!live){ await new Promise(function(r){setTimeout(r,400);}); return 'DH-MAU'; }
+    var r = await sb.rpc('place_order', { p:o });
+    if(!r.error) return r.data;
+    // Chưa chạy cap-nhat-4.sql: vẫn lưu thành yêu cầu để không mất khách
+    var msg=(o.kind==='used'?'[MUA QUA CHỢ BIDA] ':'[ĐƠN HÀNG MỚI] ')+o.items.map(function(i){return i.code+' x'+i.qty;}).join(', ')+' | '+(o.province||'')+' '+(o.address||'')+' | '+o.delivery+'/'+o.pay+(o.note?' | '+o.note:'');
+    var r2 = await sb.from('requests').insert({ cue_code:o.items[0].code, mode:'safe', name:o.name, phone:o.phone, message:msg.slice(0,500) });
+    if(r2.error) throw r.error; return null;
+  }
+  async function trackOrder(code, phone){
+    if(!live) return null;
+    var r = await sb.rpc('track_order', { p_code:code, p_phone:phone }); if(r.error) throw r.error; return r.data;
+  }
+  function qr(amount, memo){ var k=C.bank; return 'https://img.vietqr.io/image/'+k.bin+'-'+k.account+'-compact2.png?amount='+amount+'&addInfo='+encodeURIComponent(memo)+'&accountName='+encodeURIComponent(k.holder); }
+  window.CB = { C:C, live:live, sb:sb, KIND:KIND, BRANDS:BRANDS, vnd:vnd, esc:esc, km:km, kmText:kmText, listCues:listCues, getCue:getCue, sendRequest:sendRequest, zaloLink:zaloLink, isAcc:isAcc, cart:cart, saveCart:saveCart, addCart:addCart, badge:badge, digits:digits, placeOrder:placeOrder, trackOrder:trackOrder, qr:qr };
 })();

@@ -19,13 +19,13 @@
     <label for="pw">Mật khẩu</label><input id="pw" type="password" required autocomplete="current-password">
     <button class="btn" style="width:100%;margin-top:12px">Đăng nhập</button><p class="meta" id="lerr"></p></form>
   <div class="hide" id="app">
-    <div class="tabs"><button class="tab" data-v="wait">Chờ duyệt <span id="nWait"></span></button><button class="tab on" data-v="add">Đăng cơ</button><button class="tab" data-v="cues">Cơ đang có</button><button class="tab" data-v="req">Yêu cầu mua</button></div>
+    <div class="tabs"><button class="tab" data-v="wait">Chờ duyệt <span id="nWait"></span></button><button class="tab on" data-v="add">Đăng cơ</button><button class="tab" data-v="cues">Cơ đang có</button><button class="tab" data-v="ord">Đơn hàng <span id="nOrd"></span></button><button class="tab" data-v="req">Yêu cầu</button><button class="tab" data-v="ctv">CTV</button></div>
     <form class="box" id="v-add">
       <label for="ph">Ảnh (chụp đủ cả cây, ngọn, tip, ren, logo, cán)</label><input id="ph" type="file" accept="image/*" multiple><div class="pv" id="pv"></div>
       <div class="seg" id="cond"><button type="button" class="on" data-v="0">Cơ cũ (ký gửi)</button><button type="button" data-v="1">Cơ mới</button></div>
       <label for="br">Hãng</label><input id="br" list="brl" required placeholder="Chọn hoặc gõ tên hãng"><datalist id="brl"></datalist>
       <label for="nm">Tên cơ</label><input id="nm" required placeholder="Predator REVO 12.4, ngọn carbon">
-      <div class="two"><div><label for="kd">Loại</label><select id="kd"><option value="lo">Cơ lỗ</option><option value="carom">Cơ carom</option><option value="pha">Cơ phá, nhảy</option><option value="ngon">Ngọn rời</option><option value="chuoi">Chuôi rời</option><option value="khac">Khác</option></select></div>
+      <div class="two"><div><label for="kd">Loại</label><select id="kd"><option value="lo">Cơ lỗ</option><option value="carom">Cơ carom</option><option value="pha">Cơ phá, nhảy</option><option value="ngon">Ngọn rời</option><option value="chuoi">Chuôi rời</option><option value="pk_lo">Phụ kiện: Lơ</option><option value="pk_tip">Phụ kiện: Tip, đầu cơ</option><option value="pk_bao">Phụ kiện: Bao, hộp cơ</option><option value="pk_gang">Phụ kiện: Găng tay</option><option value="pk_noi">Phụ kiện: Nối cơ</option><option value="khac">Phụ kiện khác</option></select></div>
       <div><label for="pr">Giá bán (đ)</label><input id="pr" required inputmode="numeric" placeholder="8500000"></div></div>
       <div class="two"><div><label for="sh">Ngọn</label><input id="sh" placeholder="Carbon 12,4 mm"></div><div><label for="wt">Nặng</label><input id="wt" placeholder="19 oz"></div></div>
       <label for="cd">Tình trạng</label><input id="cd" placeholder="Thẳng, tip mới thay">
@@ -41,11 +41,14 @@
     <div class="box hide" id="v-wait"></div>
     <div class="box hide" id="v-cues"></div>
     <div class="box hide" id="v-req"></div>
+    <div class="hide" id="v-ord"></div>
+    <div class="box hide" id="v-ctv"></div>
   </div>
 </main>
 <script src="/assets/config.js"></script>
 <script src="/assets/supabase.js"></script>
 <script src="/assets/common.js"></script>
+<script src="/assets/flow.js"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
@@ -57,7 +60,7 @@
     $('lerr').textContent=r.error?'Sai email hoặc mật khẩu.':''; boot(); };
   $('out').onclick=async function(){ await sb.auth.signOut(); boot(); };
   document.querySelectorAll('.tab').forEach(function(b){ b.onclick=function(){ document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');}); b.classList.add('on');
-    ['wait','add','cues','req'].forEach(function(v){ $('v-'+v).classList.toggle('hide', v!==b.dataset.v); }); if(b.dataset.v==='cues') loadCues(); if(b.dataset.v==='wait') loadWait(); if(b.dataset.v==='req') loadReq(); }; });
+    ['wait','add','cues','req','ord','ctv'].forEach(function(v){ $('v-'+v).classList.toggle('hide', v!==b.dataset.v); }); if(b.dataset.v==='cues') loadCues(); if(b.dataset.v==='wait') loadWait(); if(b.dataset.v==='req') loadReq(); if(b.dataset.v==='ord') loadOrd(); if(b.dataset.v==='ctv') loadCtv(); }; });
   function shrink(f){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ var s=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas');
     c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); c.toBlob(ok,'image/jpeg',0.85); }; im.src=URL.createObjectURL(f); }); }
   $('ph').onchange=function(e){ files=[].slice.call(e.target.files,0,10); $('pv').innerHTML=files.map(function(f){return '<img src="'+URL.createObjectURL(f)+'" alt="">';}).join(''); };
@@ -89,6 +92,55 @@
   async function loadReq(){ var r=await sb.from('requests').select('*').order('created_at',{ascending:false}).limit(200);
     if(r.error){ $('v-req').textContent=r.error.message; return; }
     $('v-req').innerHTML=r.data.map(function(q){ return '<div class="row"><div style="flex:1"><b>'+(q.mode==='safe'?'Qua Chợ Bida':'Trực tiếp')+'</b> · '+CB.esc(q.cue_code)+' · '+CB.esc(q.name)+' · <a href="https://zalo.me/'+CB.esc(q.phone.replace(/[^0-9]/g,''))+'">'+CB.esc(q.phone)+'</a><div class="meta">'+CB.esc(q.message||'')+' · '+new Date(q.created_at).toLocaleString('vi-VN')+' · '+q.status+'</div></div></div>'; }).join('')||'Chưa có yêu cầu.'; }
+
+  // Đơn hàng: Chợ Bida giữ tiền, khách hài lòng mới chuyển cho người bán
+  var KIND_O={'new':'Hàng mới',used:'Hàng cũ qua Chợ Bida',test:'Test cơ'};
+  var ST=['new','confirmed','paid','inspecting','approved','shipping','delivered','disputed','done','cancelled','refunded'];
+  async function loadOrd(){
+    var r=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(200);
+    if(r.error){ $('v-ord').innerHTML='<p class="box">Chưa có bảng đơn hàng. Chạy file supabase/cap-nhat-4.sql trong Supabase. ('+CB.esc(r.error.message)+')</p>'; return; }
+    var open=r.data.filter(function(o){return ['done','cancelled','refunded'].indexOf(o.status)<0;}).length; $('nOrd').textContent=open?'('+open+')':'';
+    var codes=r.data.filter(function(o){return o.kind==='used';}).map(function(o){return o.items[0].code;}), cues={};
+    if(codes.length){ var c=await sb.from('cues').select('id,code,price,owner_name,owner_phone,status').in('code',codes); (c.data||[]).forEach(function(x){cues[x.code]=x;}); }
+    var fee=(CB.C.feePercent||10)/100;
+    $('v-ord').innerHTML=r.data.map(function(o){ var cu=o.kind==='used'?cues[o.items[0].code]:null;
+      var due=o.kind==='used'&&o.status==='delivered'&&!o.payout_at;
+      return '<div class="box" style="margin-bottom:12px" data-o="'+o.id+'">'+
+        '<div style="display:flex;justify-content:space-between;gap:8px"><b>'+CB.esc(o.code)+' · '+KIND_O[o.kind]+'</b><span class="meta">'+new Date(o.created_at).toLocaleString('vi-VN')+'</span></div>'+
+        o.items.map(function(i){return '<div class="meta">'+CB.esc(i.code||'')+' '+CB.esc(i.name)+(i.qty>1?' × '+i.qty:'')+' · '+CB.vnd(i.price*(i.qty||1))+(i.link?' · '+CB.esc(i.link):'')+'</div>';}).join('')+
+        '<div class="meta">Khách: <b>'+CB.esc(o.name)+'</b> · <a target="_blank" href="https://zalo.me/'+CB.digits(o.phone)+'">'+CB.esc(o.phone)+'</a> · '+CB.esc((o.province||'')+' '+(o.address||''))+'</div>'+
+        '<div class="meta">'+(o.delivery==='meet'?'Hẹn gặp':'Giao tận nơi')+' · '+(o.pay==='bank'?'Chuyển khoản':(o.kind==='used'?'Cọc 10% + COD':'COD'))+(o.test_role?' · '+(o.test_role==='seller'?'Người bán đặt':'Người mua đặt')+' · '+CB.esc(o.test_when||''):'')+(o.test_fee?' · phí test '+CB.vnd(o.test_fee):'')+'</div>'+
+        (o.note?'<div class="meta">Ghi chú: '+CB.esc(o.note)+'</div>':'')+
+        (cu?'<div class="meta">Người bán: <b>'+CB.esc(cu.owner_name||'')+'</b> <a target="_blank" href="https://zalo.me/'+CB.digits(cu.owner_phone)+'">'+CB.esc(cu.owner_phone||'')+'</a> · tin đang: '+cu.status+'</div>':'')+
+        (o.dispute_note?'<div class="meta" style="color:#A33">Khiếu nại: '+CB.esc(o.dispute_note)+'</div>':'')+
+        (o.buyer_ok_at?'<div class="meta" style="color:#0E4D3A">Khách bấm hài lòng lúc '+new Date(o.buyer_ok_at).toLocaleString('vi-VN')+'</div>':'')+
+        (due?'<div class="meta" style="color:#B07A20"><b>Đến hạn chuyển người bán: '+CB.vnd(Math.round(o.subtotal*(1-fee)))+'</b> (đã trừ phí '+(fee*100)+'%)'+(o.buyer_ok_at?'':' · chờ khách bấm hài lòng hoặc hết '+(CB.C.holdDays||3)+' ngày')+'</div>':'')+
+        (o.payout_at?'<div class="meta">Đã chuyển người bán '+CB.vnd(o.payout_amount)+' lúc '+new Date(o.payout_at).toLocaleString('vi-VN')+'</div>':'')+
+        '<div class="two" style="margin-top:8px"><div><label>Trạng thái</label><select data-f="status">'+ST.map(function(x){return '<option value="'+x+'"'+(x===o.status?' selected':'')+'>'+(FLOW.LABEL[x]||x)+'</option>';}).join('')+'</select></div>'+
+        '<div><label>Phí giao (đ)</label><input data-f="ship_fee" inputmode="numeric" value="'+(o.ship_fee==null?'':o.ship_fee)+'"></div>'+
+        '<div><label>Tổng khách trả (đ)</label><input data-f="total" inputmode="numeric" value="'+(o.total==null?'':o.total)+'" placeholder="'+(o.subtotal+(o.ship_fee||0))+'"></div>'+
+        '<div><label>Chợ Bida đang giữ (đ)</label><input data-f="paid_amount" inputmode="numeric" value="'+(o.paid_amount||'')+'"></div></div>'+
+        '<label>Link video, phiếu test</label><input data-f="inspect_url" value="'+CB.esc(o.inspect_url||'')+'">'+
+        '<label>Ghi chú nội bộ</label><input data-f="staff_note" value="'+CB.esc(o.staff_note||'')+'">'+
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-save>Lưu</button>'+(due?'<button class="btn alt sm" data-pay>Đã chuyển tiền người bán</button>':'')+'</div></div>';
+    }).join('')||'<p class="box">Chưa có đơn.</p>';
+    $('v-ord').onclick=async function(e){ var box=e.target.closest('[data-o]'); if(!box) return; var o=r.data.find(function(x){return x.id===box.dataset.o;});
+      if(e.target.closest('[data-save]')){ var u={updated_at:new Date().toISOString()};
+        box.querySelectorAll('[data-f]').forEach(function(el){ var f=el.dataset.f, v=el.value.trim(); u[f]=['ship_fee','total','paid_amount'].indexOf(f)>=0?(v===''?(f==='paid_amount'?0:null):num(v)):(v||(f==='status'?o.status:null)); });
+        var x=await sb.from('orders').update(u).eq('id',o.id); if(x.error){ alert(x.error.message); return; }
+        if(o.kind==='used' && u.status!==o.status){ var cs={confirmed:'reserved',paid:'reserved',done:'sold',cancelled:'live',refunded:'live'}[u.status];
+          if(cs){ var cu={status:cs}; if(cs==='sold'){ cu.sold_price=o.subtotal; cu.sold_at=new Date().toISOString(); }
+            var y=await sb.from('cues').update(cu).eq('code',o.items[0].code); if(y.error) alert('Đã lưu đơn, nhưng chưa đổi được trạng thái tin: '+y.error.message); } }
+        loadOrd(); }
+      if(e.target.closest('[data-pay]')){ var amt=num(prompt('Số tiền đã chuyển cho người bán (đ)?',Math.round(o.subtotal*(1-fee)))); if(!amt) return;
+        var z=await sb.from('orders').update({payout_amount:amt,payout_at:new Date().toISOString(),status:'done',updated_at:new Date().toISOString()}).eq('id',o.id); if(z.error){ alert(z.error.message); return; }
+        await sb.from('cues').update({status:'sold',sold_price:o.subtotal,sold_at:new Date().toISOString()}).eq('code',o.items[0].code); loadOrd(); } };
+  }
+  async function loadCtv(){ var r=await sb.from('ctv').select('*').order('created_at',{ascending:false});
+    if(r.error){ $('v-ctv').textContent='Chưa có bảng CTV. Chạy supabase/cap-nhat-4.sql.'; return; }
+    $('v-ctv').innerHTML=r.data.map(function(c){ return '<div class="row"><div style="flex:1"><b>'+CB.esc(c.name)+'</b> · <a target="_blank" href="https://zalo.me/'+CB.digits(c.phone)+'">'+CB.esc(c.phone)+'</a> · '+CB.esc(c.area)+'<div class="meta">'+CB.esc(c.level||'')+(c.can_repair?' · biết sửa cơ':'')+' · '+CB.esc(c.experience||'')+'</div></div>'+
+      '<select class="sm" data-ctv="'+c.id+'" style="width:auto">'+[['new','Mới đăng ký'],['active','Đang làm'],['paused','Tạm nghỉ'],['rejected','Không nhận']].map(function(x){return '<option value="'+x[0]+'"'+(x[0]===c.status?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></div>'; }).join('')||'Chưa có ai đăng ký.';
+    $('v-ctv').querySelectorAll('[data-ctv]').forEach(function(s){ s.onchange=async function(){ var x=await sb.from('ctv').update({status:s.value}).eq('id',s.dataset.ctv); if(x.error) alert(x.error.message); }; }); }
   // Duyệt tin người bán gửi
   async function loadWait(){
     var r=await sb.from('cues').select('*').eq('status','pending').order('created_at',{ascending:true});

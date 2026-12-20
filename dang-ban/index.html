@@ -90,13 +90,13 @@
 
     <form class="card2 hide" id="fCue" style="margin-top:14px">
       <h2 style="margin:0;font-size:20px" id="fTitle">Đăng tin mới</h2>
-      <label for="ph">Ảnh cơ (3 đến 8 ảnh)</label>
+      <label for="ph">Ảnh (cơ: 3 đến 8 ảnh · phụ kiện: từ 1 ảnh)</label>
       <input id="ph" type="file" accept="image/*" multiple>
       <p class="hint">Nên chụp: cả cây, đầu tip, khớp ren, logo hãng, chỗ trầy xước (nếu có). Chụp nơi đủ sáng, nền trơn.</p>
       <div class="pv" id="pv"></div>
       <div class="two">
         <div><label for="br">Hãng</label><input id="br" list="brl" required placeholder="Predator, Mezz, Fury..."><datalist id="brl"></datalist></div>
-        <div><label for="kd">Loại</label><select id="kd"><option value="lo">Cơ lỗ</option><option value="carom">Cơ carom</option><option value="pha">Cơ phá, nhảy</option><option value="ngon">Ngọn rời</option><option value="chuoi">Chuôi rời</option><option value="khac">Khác</option></select></div>
+        <div><label for="kd">Loại</label><select id="kd"><option value="lo">Cơ lỗ</option><option value="carom">Cơ carom</option><option value="pha">Cơ phá, nhảy</option><option value="ngon">Ngọn rời</option><option value="chuoi">Chuôi rời</option><option value="pk_lo">Phụ kiện: Lơ</option><option value="pk_tip">Phụ kiện: Tip, đầu cơ</option><option value="pk_bao">Phụ kiện: Bao, hộp cơ</option><option value="pk_gang">Phụ kiện: Găng tay</option><option value="pk_noi">Phụ kiện: Nối cơ</option><option value="khac">Phụ kiện khác</option></select></div>
       </div>
       <label for="nm">Tên mẫu cơ</label><input id="nm" required maxlength="120" placeholder="Ví dụ: Mezz EC7, ngọn WX700">
       <div class="two">
@@ -213,7 +213,7 @@
     c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); c.toBlob(ok,'image/jpeg',0.85); }; im.src=URL.createObjectURL(f); }); }
   $('fCue').onsubmit=async function(e){ e.preventDefault(); var b=$('send'); $('cErr').textContent='';
     var keep=editing?(editing.photos||[]):[];
-    if(files.length+ (files.length?0:keep.length) <3){ $('cErr').textContent='Cần ít nhất 3 ảnh.'; return; }
+    var minP=CB.isAcc($('kd').value)?1:3; if(files.length+ (files.length?0:keep.length) <minP){ $('cErr').textContent='Cần ít nhất '+minP+' ảnh.'; return; }
     if(!$('aDirect').checked && !$('aSafe').checked){ $('cErr').textContent='Chọn ít nhất 1 cách bán.'; return; }
     var price=num($('pr').value); if(!price||price<100000){ $('cErr').textContent='Giá chưa đúng.'; return; }
     b.disabled=true; $('cErr').innerHTML='<span class="okmsg">Đang tải ảnh...</span>';

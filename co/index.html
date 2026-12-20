@@ -3,103 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cơ bida | Chợ Bida</title>
+<title>Sản phẩm | Chợ Bida</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css">
-<style>
-.hero{background:var(--soft);border-radius:16px;aspect-ratio:4/3;max-height:420px;width:100%;object-fit:cover}
-.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:8px}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px;cursor:pointer}
-.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.specs div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}.specs small{display:block;color:var(--mut);font-size:11px}
-.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px;margin:10px 0;cursor:pointer;font:inherit;color:var(--ink)}
-.opt.safe{border-color:var(--g);background:#F1F7F3}.opt b{font-size:16px}
-.cols{display:grid;gap:20px;padding:16px 0}@media(min-width:860px){.cols{grid-template-columns:1.1fr 1fr}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/home.css"><link rel="stylesheet" href="/assets/shop.css">
 </head>
-<body>
-<header class="top"><div class="wrap">
-  <a class="logo" href="/"><img src="/assets/logo-toi.svg" alt="Chợ Bida" style="height:30px"></a>
-  <span class="sp"></span><a class="btn-z" href="/">Xem cơ khác</a>
-</div></header>
-<main class="wrap">
+<body class="home">
+<header class="hd">
+  <div class="wrap hd-in">
+    <a class="logo" href="/" aria-label="Chợ Bida, trang chủ"><img src="/assets/logo-toi.svg" alt="Chợ Bida"></a>
+    <form class="hd-search" action="/" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input name="q" type="search" aria-label="Tìm cơ" placeholder="Tìm hãng, mẫu, mã cơ" autocomplete="off">
+    </form>
+    <nav class="hd-nav">
+      <a class="hd-hide-m" href="/?tinh-trang=moi#shop">Hàng mới</a>
+      <a class="hd-hide-m" href="/?tinh-trang=cu#shop">Hàng cũ</a>
+      <a class="hd-hide-m" href="/test-co/">Test cơ</a>
+      <a class="hd-cart" href="/gio-hang/" aria-label="Giỏ hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><span class="hide" data-cart-n>0</span></a>
+      <a class="hd-cta" href="/dang-ban/">Đăng bán</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap pg">
   <p class="note" id="msg">Đang tải...</p>
-  <div class="cols hide" id="page">
+  <div class="pd hide" id="page">
     <div>
-      <img class="hero" id="hero" alt="">
-      <div class="thumbs" id="thumbs"></div>
+      <div class="pd-img" id="imgBox"></div>
+      <div class="thumbs" id="thumbs" style="display:flex;gap:8px;margin-top:8px;overflow-x:auto"></div>
       <p id="video"></p>
     </div>
     <div>
-      <h1 id="name" style="margin:0;font-size:24px;line-height:1.25"></h1>
-      <div class="price" id="price" style="font-size:26px"></div>
-      <div class="meta" id="where"></div>
-      <div class="specs" id="specs"></div>
-      <div class="box hide" id="check" style="margin-bottom:12px"></div>
-      <div class="box" style="display:flex;gap:12px;align-items:center">
-        <div><b>Người bán ẩn danh</b><div class="meta">Thông tin liên hệ được Chợ Bida giữ kín</div></div>
-      </div>
-      <div id="buy">
-        <h2 style="font-size:17px;margin:18px 0 4px">Chọn cách mua</h2>
-        <button class="opt" id="optDirect"><b>Mua trực tiếp</b> · miễn phí<br><span class="meta">Hẹn xem cơ tận nơi, tự kiểm tra rồi trả tiền khi ưng.</span></button>
-        <button class="opt safe" id="optSafe"><b>Mua qua Chợ Bida</b> · đảm bảo hàng thật<br><span class="meta">Chợ Bida kiểm định và giao cơ. Giữ cơ 3 ngày, không đúng phiếu kiểm định thì hoàn tiền. Người mua không mất thêm phí.</span></button>
-      </div>
-      <form class="box hide" id="form" style="margin-top:12px">
-        <h2 id="ftitle" style="font-size:17px;margin:0"></h2>
-        <p class="meta" id="fdesc"></p>
-        <label for="fn">Tên của bạn</label><input id="fn" required maxlength="80" autocomplete="name">
-        <label for="fp">Số điện thoại (Zalo)</label><input id="fp" required inputmode="tel" pattern="[0-9 +.]{9,15}" autocomplete="tel">
-        <label for="fm">Lời nhắn</label><textarea id="fm" rows="3" maxlength="500" placeholder="Ví dụ: em muốn xem cơ chiều mai"></textarea>
-        <button class="btn" style="width:100%;margin-top:12px" id="fsend">Gửi yêu cầu</button>
-      </form>
-      <div class="box hide" id="done" style="margin-top:12px"></div>
+      <span class="pbrand" id="brand"></span>
+      <h1 id="name"></h1>
+      <div class="pprice" id="price"></div>
+      <div class="pmeta" id="where"></div>
+      <div class="specs" id="specs" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0"></div>
+      <div class="perks hide" id="check"></div>
+      <div id="buy"></div>
+      <div class="desc hide" id="descBox" style="margin-top:18px"><h2>Mô tả của người bán</h2><p id="desc" style="white-space:pre-line"></p></div>
     </div>
   </div>
 </main>
-<footer class="foot"><div class="wrap"><b>Chợ Bida</b> · chobida.vn</div></footer>
+<footer class="ft2"><div class="wrap ft2-in">
+  <div><b>Chợ Bida</b><span>Chợ cơ bida miền Trung · chobida.vn</span></div>
+  <div><a href="/?tinh-trang=moi#shop">Hàng mới chính hãng</a><a href="/?tinh-trang=cu#shop">Hàng cũ qua Chợ Bida</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a></div>
+</div></footer>
+
 <script src="/assets/config.js"></script>
 <script src="/assets/supabase.js"></script>
 <script src="/assets/common.js"></script>
+<script src="/assets/flow.js"></script>
 <script>
 (function(){
-  var code=new URLSearchParams(location.search).get('ma')||'', cue=null, mode=null;
+  var code=(new URLSearchParams(location.search).get('ma')||'').toUpperCase();
   function $(id){return document.getElementById(id);}
   CB.getCue(code).then(function(c){
-    if(!c){ $('msg').textContent='Không tìm thấy cây cơ này. Có thể đã bị gỡ.'; return; }
-    cue=c; $('msg').classList.add('hide'); $('page').classList.remove('hide');
+    if(!c){ $('msg').textContent='Không tìm thấy sản phẩm này. Có thể đã bị gỡ.'; return; }
+    if(c.url && /^M\d+$/.test(c.code)){ location.replace(c.url); return; }
+    $('msg').classList.add('hide'); $('page').classList.remove('hide');
     document.title=c.name+' | Chợ Bida';
+    $('brand').textContent=(c.brand||'')+' · '+(c.is_new?'Hàng mới':'Hàng cũ (pass lại)');
     $('name').textContent=c.name;
     $('price').textContent=CB.vnd(c.status==='sold'&&c.sold_price?c.sold_price:c.price);
-    $('where').textContent=c.area+' · Mã '+c.code+(c.status==='sold'?' · Đã bán':'');
+    $('where').textContent=(c.is_new?'Giao toàn quốc':c.area)+' · Mã '+c.code;
     var ph=c.photos||[];
-    if(ph[0]){ $('hero').src=ph[0]; $('hero').alt=c.name; } else $('hero').classList.add('hide');
-    $('thumbs').innerHTML=ph.map(function(u){return '<img src="'+CB.esc(u)+'" alt="">';}).join('');
+    $('imgBox').innerHTML=ph[0]?'<img id="hero" src="'+CB.esc(ph[0])+'" alt="'+CB.esc(c.name)+'">':'<div class="noimg2"><img src="/assets/logo-toi.svg" alt=""><span>Chưa có ảnh</span></div>';
+    $('thumbs').innerHTML=ph.length>1?ph.map(function(u){return '<img src="'+CB.esc(u)+'" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px;cursor:pointer">';}).join(''):'';
     [].forEach.call($('thumbs').children,function(im){ im.onclick=function(){ $('hero').src=im.src; }; });
-    if(c.video_url) $('video').innerHTML='<a class="btn alt" target="_blank" rel="noopener" href="'+CB.esc(c.video_url)+'">Xem video cây cơ</a>';
-    var sp=[['Tình trạng hàng',c.is_new?'Cơ mới':'Cơ cũ'],['Hãng',c.brand],['Loại',CB.KIND[c.kind]],['Ngọn',c.shaft],['Nặng',c.weight],['Tình trạng',c.condition]].filter(function(x){return x[1];});
-    $('specs').innerHTML=sp.map(function(x){return '<div><small>'+x[0]+'</small><b>'+CB.esc(x[1])+'</b></div>';}).join('');
-    if(c.verified){ $('check').classList.remove('hide'); $('check').innerHTML='<span class="badge">Đã kiểm định</span> '+CB.esc(c.check_note||'Chợ Bida đã kiểm tra độ thẳng, tip, ren và hàng thật.'); }
-    if(c.status!=='live'){ $('buy').innerHTML='<p class="box">'+(c.status==='sold'?'Cây này đã bán. ':'Cây này đang có người giữ. ')+'<a href="/">Xem cơ khác</a></p>'; }
-    if(c.partner){ document.querySelector('#page .box[style*="display:flex"]').innerHTML='<div><b>Hàng mới chính hãng</b><div class="meta">Chợ Bida xác nhận còn hàng, báo giá và thời gian giao qua Zalo</div></div>';
-      $('optSafe').innerHTML='<b>Đặt hàng qua Chợ Bida</b> · hàng mới chính hãng<br><span class="meta">Gửi yêu cầu, Chợ Bida gọi lại xác nhận còn hàng và giá trong ngày. Đặt cọc sau khi xác nhận.</span>';
-      $('hero').style.objectFit='contain'; $('hero').style.background='#fff'; }
-    if(!c.allow_direct) $('optDirect').classList.add('hide');
-    if(!c.allow_safe) $('optSafe').classList.add('hide');
+    if(c.video_url) $('video').innerHTML='<a class="btn line" target="_blank" rel="noopener" href="'+CB.esc(c.video_url)+'">Xem video</a>';
+    var sp=[['Hãng',c.brand],['Loại',CB.KIND[c.kind]],['Ngọn',c.shaft],['Nặng',c.weight],['Tình trạng',c.condition]].filter(function(x){return x[1];});
+    $('specs').innerHTML=sp.map(function(x){return '<div class="card2" style="padding:10px 12px"><small style="display:block;color:#6B7570;font-size:12px">'+x[0]+'</small><b>'+CB.esc(x[1])+'</b></div>';}).join('');
+    if(c.verified){ $('check').classList.remove('hide'); $('check').innerHTML='<div><b>Đã test cơ</b> · '+CB.esc(c.check_note||'Chợ Bida đã kiểm tra độ thẳng, tip, ren và hàng thật.')+'</div>'; }
+    if(c.description){ $('descBox').classList.remove('hide'); $('desc').textContent=c.description; }
+    var b=$('buy');
+    if(c.status!=='live'){ b.innerHTML='<p class="card2">'+(c.status==='sold'?'Món này đã bán. ':'Món này đang có người giữ. ')+'<a href="/">Xem món khác</a></p>'; return; }
+    if(c.is_new){
+      b.innerHTML='<div class="buy"><button class="btn line" id="add">Thêm vào giỏ</button><button class="btn" id="now">Mua ngay</button></div><p class="pmeta hide" id="added">Đã thêm vào giỏ. <a href="/gio-hang/">Xem giỏ hàng</a></p>';
+      $('add').onclick=function(){ CB.addCart(c); $('added').classList.remove('hide'); };
+      $('now').onclick=function(){ CB.addCart(c); location.href='/gio-hang/'; };
+      return;
+    }
+    b.innerHTML=FLOW.usedBox(c);
   }).catch(function(){ $('msg').textContent='Không tải được, thử lại sau.'; });
-  function open(m){ mode=m; $('form').classList.remove('hide'); $('done').classList.add('hide');
-    $('ftitle').textContent = m==='direct' ? 'Mua trực tiếp' : (cue.partner?'Đặt hàng':'Mua qua Chợ Bida');
-    $('fdesc').textContent = m==='direct' ? 'Chợ Bida gọi lại qua Zalo để hẹn giờ xem cơ.' : cue.partner ? 'Chợ Bida nhắn Zalo xác nhận còn hàng và báo giá.' : 'Gửi xong bạn nhận mã VietQR đặt cọc '+CB.C.depositPercent+'%. Hoàn 100% nếu cơ không đạt kiểm định.';
-    $('form').scrollIntoView({behavior:'smooth',block:'start'}); }
-  $('optDirect').onclick=function(){open('direct');}; $('optSafe').onclick=function(){open('safe');};
-  $('form').onsubmit=function(e){ e.preventDefault(); var b=$('fsend'); b.disabled=true;
-    CB.sendRequest({ cue_id:cue.id||null, cue_code:cue.code, mode:mode, name:$('fn').value.trim(), phone:$('fp').value.trim(), message:$('fm').value.trim()||null, status:'new' })
-    .then(function(){ $('form').classList.add('hide'); var d=$('done'); d.classList.remove('hide');
-      if(mode==='direct'||cue.partner||!cue.price){ if(mode!=='direct'){ d.innerHTML='<b style="color:var(--g)">Đã gửi yêu cầu đặt hàng.</b><p>Chợ Bida sẽ nhắn Zalo xác nhận còn hàng, giá và thời gian giao. Cần gấp thì nhắn Zalo <a href="'+CB.zaloLink()+'">'+CB.esc(CB.C.zalo)+'</a>.</p>'; return; } d.innerHTML='<b style="color:var(--g)">Đã gửi yêu cầu.</b><p>Chợ Bida sẽ gọi lại qua Zalo để hẹn xem cơ. Cần gấp thì nhắn Zalo <a href="'+CB.zaloLink()+'">'+CB.esc(CB.C.zalo)+'</a>.</p>'; return; }
-      var k=CB.C.bank, dep=Math.round(cue.price*CB.C.depositPercent/100/1000)*1000, memo=k.memoPrefix+' '+cue.code;
-      var qr='https://img.vietqr.io/image/'+k.bin+'-'+k.account+'-compact2.png?amount='+dep+'&addInfo='+encodeURIComponent(memo)+'&accountName='+encodeURIComponent(k.holder);
-      d.innerHTML='<b style="color:var(--g)">Đã giữ yêu cầu của bạn.</b><p>Chuyển cọc <b>'+CB.vnd(dep)+'</b>, nội dung <b>'+CB.esc(memo)+'</b>. Chợ Bida xác nhận qua Zalo, kiểm định cơ rồi hẹn giao.</p><img src="'+qr+'" alt="Mã VietQR đặt cọc" style="width:260px;margin:auto"><p class="meta">'+k.name+' · '+k.account+' · '+k.holder+'</p>';
-    }).catch(function(){ b.disabled=false; alert('Chưa gửi được, bạn thử lại hoặc nhắn Zalo '+CB.C.zalo); }); };
 })();
 </script>
 </body>

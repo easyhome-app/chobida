@@ -21,9 +21,11 @@
       <input id="q" type="search" placeholder="Tìm hãng, mẫu, mã cơ: Predator Revo, Fury, C012" autocomplete="off">
     </form>
     <nav class="hd-nav">
-      <a href="#shop" data-go="moi">Cơ mới</a>
-      <a href="#shop" data-go="cu">Cơ cũ</a>
-      <a class="hd-cta" href="/dang-ban/">Đăng bán cơ</a>
+      <a class="hd-hide-m" href="#shop" data-go="moi">Hàng mới</a>
+      <a class="hd-hide-m" href="#shop" data-go="cu">Hàng cũ</a>
+      <a class="hd-hide-m" href="/test-co/">Test cơ</a>
+      <a class="hd-cart" href="/gio-hang/" aria-label="Giỏ hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><span class="hide" data-cart-n>0</span></a>
+      <a class="hd-cta" href="/dang-ban/">Đăng bán</a>
     </nav>
   </div>
 </header>
@@ -97,7 +99,7 @@
 <footer class="ft">
   <div class="wrap ft-in">
     <div><img src="/assets/logo-toi.svg" alt="Chợ Bida" style="height:30px"><p>Cơ bida mới chính hãng và cơ cũ ký gửi đã kiểm định cho người chơi miền Trung.</p></div>
-    <div><b>Mua bán</b><a href="#shop" data-go="moi">Cơ mới chính hãng</a><a href="#shop" data-go="cu">Cơ cũ</a><a href="/dang-ban/">Đăng bán cơ</a></div>
+    <div><b>Mua bán</b><a href="#shop" data-go="moi">Cơ mới chính hãng</a><a href="#shop" data-go="cu">Hàng cũ</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a></div>
     <div><b>Liên hệ</b><a id="zalo3" href="#">Zalo Chợ Bida</a><span>chobida.vn</span></div>
   </div>
 </footer>
@@ -111,8 +113,8 @@
   var all=[], me=null, PAGE=24, shown=PAGE;
   var st={cond:'all', kind:'all', price:'all', brand:'all', q:'', sort:'new'};
   var PRICES=[['all','Mọi tầm giá'],['0-5','Dưới 5 triệu'],['5-10','5 đến 10 triệu'],['10-20','10 đến 20 triệu'],['20-30','20 đến 30 triệu'],['30-999','Trên 30 triệu'],['lh','Liên hệ báo giá']];
-  var KINDS=[['all','Tất cả loại'],['lo','Cơ lỗ'],['pha','Phá, nhảy'],['carom','Carom'],['ngon','Ngọn rời'],['chuoi','Chuôi rời'],['khac','Phụ kiện khác']];
-  var CONDS=[['all','Tất cả'],['moi','Cơ mới'],['cu','Cơ cũ']];
+  var KINDS=[['all','Tất cả loại'],['lo','Cơ lỗ'],['pha','Phá, nhảy'],['carom','Carom'],['ngon','Ngọn rời'],['chuoi','Chuôi rời'],['pk_lo','Lơ (phấn)'],['pk_tip','Tip, đầu cơ'],['pk_bao','Bao, hộp cơ'],['pk_gang','Găng tay'],['pk_noi','Nối cơ'],['khac','Phụ kiện khác']];
+  var CONDS=[['all','Tất cả'],['moi','Hàng mới'],['cu','Hàng cũ (pass lại)']];
   ['zalo3'].forEach(function(id){ $(id).href=CB.zaloLink(); });
 
   // Tên viết hoa toàn bộ thì đổi sang dạng dễ đọc, giữ nguyên mã mẫu như P3, BK, REVO
@@ -161,7 +163,7 @@
     var img=c.photos&&c.photos[0]?'<img loading="lazy" src="'+CB.esc(c.photos[0])+'" alt="'+CB.esc(c.name)+'">':'<div class="noimg">Chợ Bida</div>';
     var tags=(c.is_new?'<span class="tag new">Mới</span>':'<span class="tag used">Cũ</span>')+(c.verified?'<span class="tag ok">Đã kiểm định</span>':'')+(c.status==='sold'?'<span class="tag sold">Đã bán</span>':c.status==='reserved'?'<span class="tag sold">Có người giữ</span>':'');
     var sub=c.is_new?'Giao toàn quốc':(CB.esc(c.area||'')+(c._d!=null?' · '+CB.kmText(c._d):''));
-    return '<a class="pcard'+(c.status==='sold'?' is-sold':'')+'" href="/co/?ma='+encodeURIComponent(c.code)+'"><div class="pimg">'+img+'<div class="tags">'+tags+'</div></div>'+
+    return '<a class="pcard'+(c.status==='sold'?' is-sold':'')+'" href="'+CB.esc(c.url||('/co/?ma='+encodeURIComponent(c.code)))+'"><div class="pimg">'+img+'<div class="tags">'+tags+'</div></div>'+
       '<div class="pbody"><span class="pbrand">'+CB.esc(c.brand||'')+'</span><h3>'+CB.esc(pretty(c.name))+'</h3>'+
       '<div class="pprice'+(c.price?'':' lh')+'">'+CB.vnd(c.status==='sold'&&c.sold_price?c.sold_price:c.price)+'</div><div class="psub">'+sub+'</div></div></a>';
   }
@@ -173,7 +175,7 @@
     else if(st.sort==='desc') list.sort(function(a,b){return (b.price||0)-(a.price||0);});
     else if(st.sort==='near') list.sort(function(a,b){return (a._d==null?1e9:a._d)-(b._d==null?1e9:b._d);});
     list.sort(function(a,b){return (a.status==='sold')-(b.status==='sold');});
-    var t=st.brand!=='all'?'Cơ '+st.brand:st.cond==='moi'?'Cơ mới chính hãng':st.cond==='cu'?'Cơ cũ ký gửi':'Tất cả cơ';
+    var t=st.brand!=='all'?st.brand:st.cond==='moi'?'Hàng mới chính hãng':st.cond==='cu'?'Hàng cũ qua Chợ Bida':'Tất cả sản phẩm';
     if(st.kind!=='all') t+=' · '+KINDS.filter(function(x){return x[0]===st.kind;})[0][1];
     $('rTitle').textContent=t; $('rCount').textContent=list.length+' sản phẩm';
     $('note').textContent=!CB.live?'Đang hiện dữ liệu mẫu.':'';
@@ -208,10 +210,15 @@
       navigator.geolocation.getCurrentPosition(function(p){ me={lat:p.coords.latitude,lng:p.coords.longitude}; draw(); },
         function(){ $('note').textContent='Bạn chưa cho phép dùng vị trí.'; }, {timeout:10000,maximumAge:600000}); }
     draw(); };
+  var U=new URLSearchParams(location.search);
+  if(U.get('q')){ st.q=U.get('q').trim().toLowerCase(); $('q').value=U.get('q'); }
+  if(U.get('hang')) st.brand=U.get('hang');
+  if(U.get('tinh-trang')) st.cond=U.get('tinh-trang');
+  if(U.get('loai')) st.kind=U.get('loai');
   CB.listCues().then(function(d){ all=d;
     $('nNew').textContent=d.filter(function(c){return c.is_new;}).length; var nu=d.filter(function(c){return !c.is_new;}).length;
     if(nu){ $('nUsed').textContent=nu; $('lUsed').textContent='cây cơ cũ đang bán'; $('sUsed').textContent='Huế · Đà Nẵng · miền Trung'; $('tUsed').href='#shop'; $('tUsed').dataset.go='cu'; }
-    drawBrands(); draw(); }).catch(function(){ $('note').textContent='Không tải được danh sách cơ, thử lại sau.'; });
+    drawBrands(); draw(); if(U.toString()) $('shop').scrollIntoView(); }).catch(function(){ $('note').textContent='Không tải được danh sách cơ, thử lại sau.'; });
 })();
 </script>
 </body>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tra cứu đơn hàng | Chợ Bida</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/home.css"><link rel="stylesheet" href="/assets/shop.css">
+<meta name="robots" content="noindex">
+</head>
+<body class="home">
+<header class="hd">
+  <div class="wrap hd-in">
+    <a class="logo" href="/" aria-label="Chợ Bida, trang chủ"><img src="/assets/logo-toi.svg" alt="Chợ Bida"></a>
+    <form class="hd-search" action="/" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input name="q" type="search" aria-label="Tìm cơ" placeholder="Tìm hãng, mẫu, mã cơ" autocomplete="off">
+    </form>
+    <nav class="hd-nav">
+      <a class="hd-hide-m" href="/?tinh-trang=moi#shop">Hàng mới</a>
+      <a class="hd-hide-m" href="/?tinh-trang=cu#shop">Hàng cũ</a>
+      <a class="hd-hide-m" href="/test-co/">Test cơ</a>
+      <a class="hd-cart" href="/gio-hang/" aria-label="Giỏ hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><span class="hide" data-cart-n>0</span></a>
+      <a class="hd-cta" href="/dang-ban/">Đăng bán</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap pg" id="main" style="max-width:760px">
+  <h1 style="margin:0 0 16px">Tra cứu đơn hàng</h1>
+  <form class="card2" id="f" style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">
+    <div><label for="fc" style="margin-top:0">Mã đơn</label><input id="fc" required placeholder="DH1001"></div>
+    <div><label for="fp" style="margin-top:0">Số điện thoại</label><input id="fp" required inputmode="tel"></div>
+    <button class="btn">Xem</button>
+  </form>
+  <div id="out" style="margin-top:16px"></div>
+</main>
+<footer class="ft2"><div class="wrap ft2-in">
+  <div><b>Chợ Bida</b><span>Chợ cơ bida miền Trung · chobida.vn</span></div>
+  <div><a href="/?tinh-trang=moi#shop">Hàng mới chính hãng</a><a href="/?tinh-trang=cu#shop">Hàng cũ qua Chợ Bida</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a></div>
+</div></footer>
+
+<script src="/assets/config.js"></script>
+<script src="/assets/supabase.js"></script>
+<script src="/assets/common.js"></script>
+<script src="/assets/flow.js"></script>
+<script>
+(function(){ var $=function(i){return document.getElementById(i);}, U=new URLSearchParams(location.search);
+  var KIND={'new':'Hàng mới',used:'Hàng cũ qua Chợ Bida',test:'Đặt test cơ'};
+  function due(o){ var k=CB.C.bank, memo=k.memoPrefix+' '+o.code;
+    if(o.kind==='used' && o.status==='confirmed'){ var full=o.pay==='bank'; var amt=full?(o.total||o.subtotal):(o.deposit||Math.round(o.subtotal*0.1/1000)*1000);
+      return {amt:amt,memo:memo,txt:full?'Chuyển toàn bộ tiền vào Chợ Bida. Chợ Bida giữ tiền, chỉ chuyển cho người bán khi bạn đã nhận hàng và hài lòng.':'Chuyển cọc 10% vào Chợ Bida để giữ món. Phần còn lại trả khi nhận hàng.'}; }
+    if(o.kind==='new' && o.status==='confirmed' && o.pay==='bank' && o.total) return {amt:o.total,memo:memo,txt:'Chuyển khoản theo mã QR, Chợ Bida gửi hàng ngay khi nhận được tiền.'};
+    if(o.kind==='test' && (o.status==='approved'||o.status==='delivered') && o.test_fee) return {amt:o.test_fee,memo:memo,txt:'Phí test cơ.'};
+    return null; }
+  function show(o){
+    if(!o){ $('out').innerHTML='<div class="card2">Không tìm thấy đơn. Kiểm tra lại mã đơn và số điện thoại đặt hàng.</div>'; return; }
+    var d=due(o), it=(o.items||[]).map(function(x){return '<div class="sum"><div><span>'+CB.esc(x.name)+(x.qty>1?' × '+x.qty:'')+'</span><b>'+CB.vnd(x.price*(x.qty||1))+'</b></div></div>';}).join('');
+    var h='<div class="card2"><div class="pmeta">'+KIND[o.kind]+' · '+new Date(o.created_at).toLocaleDateString('vi-VN')+'</div><h2 style="margin:4px 0 2px">'+CB.esc(o.code)+'</h2><p style="margin:0 0 10px"><b style="color:#0E4D3A">'+(FLOW.LABEL[o.status]||o.status)+'</b></p>'+it+
+      (o.ship_fee!=null?'<div class="sum"><div><span>Phí giao hàng</span><span>'+CB.vnd(o.ship_fee)+'</span></div></div>':'')+
+      (o.test_fee?'<div class="sum"><div><span>Phí test cơ</span><span>'+CB.vnd(o.test_fee)+'</span></div></div>':'')+
+      (o.total?'<div class="sum"><div class="tot"><span>Tổng</span><span>'+CB.vnd(o.total)+'</span></div></div>':'')+
+      (o.paid_amount?'<p class="perks"><span><b>Chợ Bida đang giữ '+CB.vnd(o.paid_amount)+'</b> của bạn. Người bán chỉ nhận tiền khi bạn xác nhận hài lòng.</span></p>':'')+'</div>';
+    if(d) h+='<div class="card2 ok-box" style="margin-top:14px"><b>Thanh toán '+CB.vnd(d.amt)+'</b><p class="pmeta">'+d.txt+'</p><img src="'+CB.qr(d.amt,d.memo)+'" alt="Mã VietQR" style="width:240px;margin:auto"><p class="pmeta">'+CB.esc(CB.C.bank.name)+' · '+CB.esc(CB.C.bank.account)+' · '+CB.esc(CB.C.bank.holder)+'<br>Nội dung: <b>'+CB.esc(d.memo)+'</b></p></div>';
+    if(o.inspect_url) h+='<div class="card2" style="margin-top:14px"><b>Video và phiếu test</b><p><a class="btn line" target="_blank" rel="noopener" href="'+CB.esc(o.inspect_url)+'">Xem kết quả test</a></p></div>';
+    if(o.kind==='used' && (o.status==='shipping'||(o.status==='delivered'&&!o.buyer_ok_at)))
+      h+='<div class="card2" style="margin-top:14px"><b>Bạn đã nhận hàng?</b><p class="pmeta">Bạn có '+(CB.C.holdDays||3)+' ngày để kiểm tra. Chợ Bida chỉ chuyển tiền cho người bán khi bạn hài lòng.</p><div class="buy"><button class="btn" id="ok">Đã nhận, hài lòng</button><button class="btn line" id="no">Khiếu nại</button></div></div>';
+    if(o.status==='disputed') h+='<div class="card2" style="margin-top:14px"><b>Chợ Bida đang xử lý khiếu nại</b><p class="pmeta">'+CB.esc(o.dispute_note||'')+'</p><p class="pmeta">Tiền của bạn vẫn nằm ở Chợ Bida trong lúc xử lý.</p></div>';
+    h+='<div class="card2" style="margin-top:14px"><h3 style="margin:0">Tiến trình</h3>'+FLOW.steps(o.kind,o.status)+'</div>';
+    $('out').innerHTML=h;
+    if($('ok')) $('ok').onclick=function(){ answer(true); };
+    if($('no')) $('no').onclick=function(){ var why=prompt('Bạn gặp vấn đề gì với món hàng?'); if(why) answer(false,why); };
+  }
+  async function answer(ok,why){ try{ var r=await CB.sb.rpc('buyer_answer',{p_code:$('fc').value,p_phone:$('fp').value,p_ok:ok,p_note:why||null}); if(r.error) throw r.error; load(); }catch(e){ alert(e.message||'Chưa gửi được'); } }
+  async function load(){ $('out').innerHTML='<p class="note">Đang tìm...</p>';
+    try{ show(await CB.trackOrder($('fc').value.trim(),$('fp').value.trim())); }catch(e){ $('out').innerHTML='<div class="card2">Chưa tra cứu được. Nhắn Zalo <a href="'+CB.zaloLink()+'">'+CB.esc(CB.C.zalo)+'</a> kèm mã đơn.</div>'; } }
+  $('f').onsubmit=function(e){ e.preventDefault(); load(); };
+  if(U.get('ma')){ $('fc').value=U.get('ma'); $('fp').value=U.get('sdt')||''; if(U.get('sdt')) load(); }
+})();
+</script>
+</body>
+</html>
