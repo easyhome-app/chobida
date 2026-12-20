@@ -83,6 +83,7 @@
   <aside class="filters" id="filters" aria-label="Bộ lọc">
     <div class="f-hd"><b>Bộ lọc</b><button class="f-close" id="fClose" aria-label="Đóng bộ lọc">×</button></div>
     <div class="f-grp"><h3>Tình trạng</h3><div id="fCond"></div></div>
+    <div class="f-grp hide" id="gHold"><h3>Nơi giữ cơ</h3><div id="fHold"></div></div>
     <div class="f-grp"><h3>Loại</h3><div id="fKind"></div></div>
     <div class="f-grp"><h3>Tầm giá</h3><div id="fPrice"></div></div>
     <div class="f-grp"><h3>Hãng</h3><div id="fBrand"></div></div>
@@ -120,7 +121,7 @@
 <footer class="ft">
   <div class="wrap ft-in">
     <div><img src="/assets/logo-toi.svg" alt="Chợ Bida" style="height:30px"><p>Cơ bida mới chính hãng và cơ cũ ký gửi đã kiểm định cho người chơi miền Trung.</p></div>
-    <div><b>Mua bán</b><a href="#shop" data-go="moi">Cơ mới chính hãng</a><a href="#shop" data-go="cu">Hàng cũ</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a></div>
+    <div><b>Mua bán</b><a href="#shop" data-go="moi">Cơ mới chính hãng</a><a href="#shop" data-go="cu">Hàng cũ</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a></div>
     <div><b>Liên hệ</b><a id="zalo3" href="#">Zalo Chợ Bida</a><span>chobida.vn</span></div>
   </div>
 </footer>
@@ -132,7 +133,9 @@
 (function(){
   var $=function(id){return document.getElementById(id);};
   var all=[], me=null, PAGE=24, shown=PAGE;
-  var st={cond:'all', kind:'all', price:'all', brand:'all', q:'', sort:'new'};
+  var st={cond:'all', hold:'all', kind:'all', price:'all', brand:'all', q:'', sort:'new'};
+  var HOLDS=[['all','Mọi nơi'],['point','Tại Điểm Chợ Bida (đã test)'],['seller','Người bán tự giữ']];
+  function holdOf(c){ return c.is_new?'new':(c.point?'point':'seller'); }
   var PRICES=[['all','Mọi tầm giá'],['0-5','Dưới 5 triệu'],['5-10','5 đến 10 triệu'],['10-20','10 đến 20 triệu'],['20-30','20 đến 30 triệu'],['30-999','Trên 30 triệu'],['lh','Liên hệ báo giá']];
   var KINDS=[['all','Tất cả loại'],['lo','Cơ lỗ'],['pha','Phá, nhảy'],['carom','Carom'],['ngon','Ngọn rời'],['chuoi','Chuôi rời'],['pk_lo','Lơ (phấn)'],['pk_tip','Tip, đầu cơ'],['pk_bao','Bao, hộp cơ'],['pk_gang','Găng tay'],['pk_noi','Nối cơ'],['khac','Phụ kiện khác']];
   var CONDS=[['all','Tất cả'],['moi','Hàng mới'],['cu','Hàng cũ (pass lại)']];
@@ -150,7 +153,7 @@
   function inPrice(c,p){ if(p==='all') return true; if(p==='lh') return !c.price; if(!c.price) return false;
     var r=p.split('-'), m=c.price/1e6; return m>=+r[0] && m<+r[1]; }
   function match(c,skip){
-    return (skip==='cond'||st.cond==='all'||condOf(c)===st.cond) && (skip==='kind'||st.kind==='all'||c.kind===st.kind) &&
+    return (skip==='cond'||st.cond==='all'||condOf(c)===st.cond) && (skip==='hold'||st.hold==='all'||holdOf(c)===st.hold) && (skip==='kind'||st.kind==='all'||c.kind===st.kind) &&
       (skip==='price'||inPrice(c,st.price)) && (skip==='brand'||st.brand==='all'||(c.brand||'Khác')===st.brand) &&
       (!st.q || [c.name,c.brand,c.code,c.area].join(' ').toLowerCase().indexOf(st.q)>=0);
   }
@@ -161,16 +164,17 @@
   }
   function drawFilters(){
     radios('fCond',CONDS,'cond',count('cond',condOf));
+    radios('fHold',HOLDS,'hold',count('hold',holdOf)); $('gHold').classList.toggle('hide',!all.some(function(c){return !c.is_new;}));
     radios('fKind',KINDS,'kind',count('kind',function(c){return c.kind;}));
     var pc={}; all.forEach(function(c){ if(match(c,'price')){ PRICES.forEach(function(p){ if(inPrice(c,p[0])) pc[p[0]]=(pc[p[0]]||0)+1; }); } });
     radios('fPrice',PRICES,'price',pc);
     var bc=count('brand',function(c){return c.brand||'Khác';});
     var bl=Object.keys(bc).filter(function(k){return k!=='all';}).sort(function(a,b){return bc[b]-bc[a]||a.localeCompare(b);});
     radios('fBrand',[['all','Mọi hãng']].concat(bl.map(function(b){return [b,b];})),'brand',bc);
-    var n=['cond','kind','price','brand'].filter(function(k){return st[k]!=='all';}).length;
+    var n=['cond','hold','kind','price','brand'].filter(function(k){return st[k]!=='all';}).length;
     $('fN').textContent=n?' ('+n+')':'';
-    var lab={cond:CONDS,kind:KINDS,price:PRICES};
-    $('active').innerHTML=['cond','kind','price','brand'].filter(function(k){return st[k]!=='all';}).map(function(k){
+    var lab={cond:CONDS,hold:HOLDS,kind:KINDS,price:PRICES};
+    $('active').innerHTML=['cond','hold','kind','price','brand'].filter(function(k){return st[k]!=='all';}).map(function(k){
       var t=lab[k]?lab[k].filter(function(x){return x[0]===st[k];})[0][1]:st[k];
       return '<button class="pill" data-k="'+k+'">'+CB.esc(t)+' ×</button>'; }).join('');
   }
@@ -183,8 +187,8 @@
   }
   function card(c){
     var img=c.photos&&c.photos[0]?'<img loading="lazy" src="'+CB.esc(c.photos[0])+'" alt="'+CB.esc(c.name)+'">':'<div class="noimg">Chợ Bida</div>';
-    var tags=(c.is_new?'<span class="tag new">Mới</span>':'<span class="tag used">Cũ</span>')+(c.verified?'<span class="tag ok">Đã kiểm định</span>':'')+(c.status==='sold'?'<span class="tag sold">Đã bán</span>':c.status==='reserved'?'<span class="tag sold">Có người giữ</span>':'');
-    var sub=c.is_new?'Giao toàn quốc':(CB.esc(c.area||'')+(c._d!=null?' · '+CB.kmText(c._d):''));
+    var tags=(c.is_new?'<span class="tag new">Mới</span>':'<span class="tag used">Cũ</span>')+(c.point?'<span class="tag ok">Tại Điểm Chợ Bida</span>':c.verified?'<span class="tag ok">Đã test</span>':'')+(c.status==='sold'?'<span class="tag sold">Đã bán</span>':c.status==='reserved'?'<span class="tag sold">Có người giữ</span>':'');
+    var sub=c.is_new?'Giao toàn quốc':c.point?'Đến thử tại điểm hoặc giao tận nơi':('Người bán giữ cơ · '+CB.esc(c.area||'')+(c._d!=null?' · '+CB.kmText(c._d):''));
     return '<a class="pcard'+(c.status==='sold'?' is-sold':'')+'" href="'+CB.esc(c.url||('/co/?ma='+encodeURIComponent(c.code)))+'"><div class="pimg">'+img+'<div class="tags">'+tags+'</div></div>'+
       '<div class="pbody"><span class="pbrand">'+CB.esc(c.brand||'')+'</span><h3>'+CB.esc(pretty(c.name))+'</h3>'+
       '<div class="pprice'+(c.price?'':' lh')+'">'+CB.vnd(c.status==='sold'&&c.sold_price?c.sold_price:c.price)+'</div><div class="psub">'+sub+'</div></div></a>';
@@ -210,7 +214,7 @@
     $('grid').innerHTML=list.slice(0,shown).map(card).join('');
     $('more').classList.toggle('hide',list.length<=shown); $('more').textContent='Xem thêm '+Math.min(PAGE,list.length-shown)+' cây (còn '+(list.length-shown)+')';
     drawFilters();
-    var hero=!st.q && st.cond==='all' && st.kind==='all' && st.price==='all' && st.brand==='all';
+    var hero=!st.q && st.cond==='all' && st.hold==='all' && st.kind==='all' && st.price==='all' && st.brand==='all';
     document.body.classList.toggle('filtered',!hero);
   }
   function set(k,v){ st[k]=v; shown=PAGE; if(k==='brand'||k==='cond') drawBrands(); draw(); }
@@ -222,7 +226,7 @@
     var go=e.target.closest('[data-go]'); if(go){ e.preventDefault(); st.brand='all'; set('cond',go.dataset.go); $('shop').scrollIntoView({behavior:'smooth'}); }
   });
   $('more').onclick=function(){ shown+=PAGE; draw(); };
-  $('fReset').onclick=function(){ st.cond=st.kind=st.price=st.brand='all'; shown=PAGE; drawBrands(); draw(); };
+  $('fReset').onclick=function(){ st.cond=st.hold=st.kind=st.price=st.brand='all'; shown=PAGE; drawBrands(); draw(); };
   $('fOpen').onclick=function(){ document.body.classList.add('f-open'); };
   $('fClose').onclick=function(){ document.body.classList.remove('f-open'); };
   $('sf').onsubmit=function(e){ e.preventDefault(); $('shop').scrollIntoView({behavior:'smooth'}); };

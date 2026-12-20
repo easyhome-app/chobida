@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/app.css">
 <link rel="stylesheet" href="/assets/home.css">
+<link rel="stylesheet" href="/assets/shop.css">
 <style>
 .sell{max-width:760px!important;padding-top:28px!important;padding-bottom:40px!important}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 22px}
@@ -34,6 +35,13 @@
 .hint{font-size:13px;color:#6B7570;margin:4px 0 0}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 @media(max-width:640px){.steps{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.card2{padding:16px}}
+.rules{display:grid;gap:4px;margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:#FFF6E6;border:1px solid #F1D29A;font-size:14px}.rules span{color:#5B4A2A}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{position:relative;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:1;border:2px dashed #D8D2C2;border-radius:12px;background:#FBFAF6 center/cover no-repeat;cursor:pointer;overflow:hidden;margin:0;font-weight:400}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.slot span{background:rgba(255,255,255,.92);font-size:11px;line-height:1.3;padding:5px 6px;color:#333}
+.slot.req span b{color:#C0392B}.slot.ok{border-style:solid;border-color:#0E4D3A}.slot.bad{border-color:#C0392B}
+@media(max-width:560px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body class="home">
@@ -90,10 +98,15 @@
 
     <form class="card2 hide" id="fCue" style="margin-top:14px">
       <h2 style="margin:0;font-size:20px" id="fTitle">Đăng tin mới</h2>
-      <label for="ph">Ảnh (cơ: 3 đến 8 ảnh · phụ kiện: từ 1 ảnh)</label>
-      <input id="ph" type="file" accept="image/*" multiple>
-      <p class="hint">Nên chụp: cả cây, đầu tip, khớp ren, logo hãng, chỗ trầy xước (nếu có). Chụp nơi đủ sáng, nền trơn.</p>
-      <div class="pv" id="pv"></div>
+      <div class="rules"><b>Quy định đăng tin của Chợ Bida</b>
+        <span>Ảnh thật, chụp hôm nay, đủ sáng, nét (cạnh dài từ 1200 px). Video quay liền một mạch, không cắt ghép. Thông tin sai so với thực tế thì tin bị gỡ và tài khoản bị khóa.</span></div>
+      <label>Ảnh theo từng góc <span class="hint">(ô có dấu * là bắt buộc)</span></label>
+      <div class="slots" id="slots"></div>
+      <label for="vdf">Video lăn cơ <span class="hint" id="vReq">*</span></label>
+      <p class="hint" style="margin:0 0 6px">10 đến 60 giây, quay liền: lăn ngọn và chuôi trên mặt bàn, vặn ren, quay cận đầu tip và logo. Tải video (tối đa 50 MB) hoặc dán link YouTube, TikTok, Facebook, Google Drive.</p>
+      <input id="vdf" type="file" accept="video/*">
+      <input id="vdl" type="url" placeholder="Hoặc dán link video" style="margin-top:6px">
+      <p class="hint" id="vInfo"></p>
       <div class="two">
         <div><label for="br">Hãng</label><input id="br" list="brl" required placeholder="Predator, Mezz, Fury..."><datalist id="brl"></datalist></div>
         <div><label for="kd">Loại</label><select id="kd"><option value="lo">Cơ lỗ</option><option value="carom">Cơ carom</option><option value="pha">Cơ phá, nhảy</option><option value="ngon">Ngọn rời</option><option value="chuoi">Chuôi rời</option><option value="pk_lo">Phụ kiện: Lơ</option><option value="pk_tip">Phụ kiện: Tip, đầu cơ</option><option value="pk_bao">Phụ kiện: Bao, hộp cơ</option><option value="pk_gang">Phụ kiện: Găng tay</option><option value="pk_noi">Phụ kiện: Nối cơ</option><option value="khac">Phụ kiện khác</option></select></div>
@@ -103,6 +116,14 @@
         <div><label for="sh">Ngọn</label><input id="sh" maxlength="60" placeholder="Carbon 12,4 mm"></div>
         <div><label for="wt">Cân nặng</label><input id="wt" maxlength="30" placeholder="19 oz"></div>
       </div>
+      <div class="two">
+        <div><label for="tp">Đầu ngọn (mm) <span class="hint cueonly">*</span></label><input id="tp" maxlength="10" inputmode="decimal" placeholder="12,5"></div>
+        <div><label for="jt">Kiểu ren <span class="hint cueonly">*</span></label><select id="jt"><option value="">Chọn</option><option>Uniloc</option><option>Radial</option><option>Quick Release</option><option>3/8 x 10</option><option>5/16 x 14</option><option>Ren gỗ (wood to wood)</option><option>Khác, không rõ</option></select></div>
+      </div>
+      <div class="two">
+        <div><label for="yr">Năm mua <span class="hint">*</span></label><input id="yr" maxlength="10" inputmode="numeric" placeholder="2023"></div>
+        <div><label for="df">Lỗi đã biết <span class="hint">*</span></label><input id="df" maxlength="200" placeholder="Không có, hoặc: xước nhẹ ở cán"></div>
+      </div>
       <label for="cd">Tình trạng</label>
       <select id="cd"><option>Như mới, ít dùng</option><option>Tốt, có xước nhẹ</option><option>Đã dùng nhiều, còn thẳng</option><option>Cần sửa (tip, ren...)</option></select>
       <label for="ds">Mô tả thêm</label><textarea id="ds" rows="3" maxlength="800" placeholder="Mua năm nào, đã thay tip chưa, có kèm bao, ngọn phụ..."></textarea>
@@ -111,6 +132,11 @@
         <div><label for="ar">Khu vực (phường, tỉnh)</label><input id="ar" required maxlength="80" placeholder="Phú Hội, Huế"></div>
       </div>
       <button type="button" class="btn alt" style="height:40px;font-size:14px;margin-top:10px" id="geo">Dùng vị trí của tôi (làm tròn khoảng 1 km)</button> <span class="hint" id="geot"></span>
+      <h3 style="margin:18px 0 0;font-size:15px">Cơ nằm ở đâu khi bán?</h3>
+      <div class="choice">
+        <label><input type="radio" name="hold" value="seller" checked><span><b>Tôi tự giữ cơ</b><small>Tin hiện nhãn "Người bán giữ cơ". Khi có người mua, CTV Chợ Bida test trước khi giao.</small></span></label>
+        <label><input type="radio" name="hold" value="point"><span><b>Mang cơ đến Điểm Chợ Bida</b><small>Chợ Bida test, chụp lại ảnh đẹp và giữ cơ giúp bạn. Tin có nhãn "Đã test tại Điểm Chợ Bida", bán nhanh hơn. Hiện có ở Huế.</small></span></label>
+      </div>
       <h3 style="margin:18px 0 0;font-size:15px">Người mua được chọn</h3>
       <label class="chk"><input type="checkbox" id="aDirect" checked><span><b>Hẹn xem trực tiếp</b><br><span class="hint">Chợ Bida gửi thông tin người mua để bạn hẹn gặp. Miễn phí.</span></span></label>
       <label class="chk"><input type="checkbox" id="aSafe" checked><span><b>Mua qua Chợ Bida</b><br><span class="hint">Chợ Bida kiểm định, giao cơ và giữ tiền giúp. Phí <span id="fee">10</span>% trên giá bán, chỉ thu khi bán được.</span></span></label>
@@ -198,38 +224,77 @@
   });
 
   // Form đăng tin
-  function openForm(c){ editing=c||null; files=[]; geo=null; $('fCue').reset(); $('pv').innerHTML=''; $('cErr').textContent=''; $('geot').textContent='';
+  var CUE_SLOTS=[['Toàn thân cây cơ (ngọn nối chuôi)',1],['Đầu tip và ferrule, cận cảnh',1],['Khớp ren, cận cảnh',1],['Logo hãng hoặc số serial',1],['Tay cầm và đuôi chuôi',1],['Cây cơ cạnh tờ giấy ghi "Chợ Bida" và ngày hôm nay',1],['Vết xước, lỗi (nếu có)',0],['Ảnh thêm',0]];
+  var ACC_SLOTS=[['Toàn cảnh món hàng',1],['Cận cảnh chi tiết, logo',0],['Món hàng cạnh tờ giấy ghi "Chợ Bida" và ngày hôm nay',1],['Ảnh thêm',0]];
+  var slotFiles=[], video=null;
+  function slotsFor(){ return CB.isAcc($('kd').value)?ACC_SLOTS:CUE_SLOTS; }
+  function drawSlots(){ var S=slotsFor(); slotFiles=S.map(function(){return null;});
+    $('slots').innerHTML=S.map(function(x,i){ return '<label class="slot'+(x[1]?' req':'')+'"><input type="file" accept="image/*" data-i="'+i+'"><span>'+(x[1]?'<b>* </b>':'')+x[0]+'</span></label>'; }).join('');
+    var acc=CB.isAcc($('kd').value); $('vReq').textContent=acc?'(không bắt buộc với phụ kiện)':'*';
+    document.querySelectorAll('.cueonly').forEach(function(el){ el.style.display=acc?'none':''; }); }
+  function imgSize(f){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ ok(Math.max(im.width,im.height)); }; im.onerror=function(){ ok(0); }; im.src=URL.createObjectURL(f); }); }
+  $('slots').addEventListener('change',async function(e){ var inp=e.target, i=+inp.dataset.i, f=inp.files[0], box=inp.parentNode; if(!f) return;
+    var px=await imgSize(f); box.style.backgroundImage='url('+URL.createObjectURL(f)+')';
+    if(px<1200){ box.classList.add('bad'); box.classList.remove('ok'); slotFiles[i]=null; $('cErr').textContent='Ảnh "'+slotsFor()[i][0]+'" chưa đủ nét ('+px+' px). Chụp lại bằng camera chính, cạnh dài từ 1200 px.'; return; }
+    box.classList.add('ok'); box.classList.remove('bad'); slotFiles[i]=f; $('cErr').textContent=''; });
+  $('kd').addEventListener('change',drawSlots);
+  $('vdf').onchange=function(e){ var f=e.target.files[0]; video=null; $('vInfo').textContent=''; if(!f) return;
+    if(f.size>50*1024*1024){ $('vInfo').textContent='Video quá 50 MB. Quay ngắn lại hoặc dán link.'; return; }
+    var v=document.createElement('video'); v.preload='metadata'; v.onloadedmetadata=function(){ var d=v.duration;
+      if(d<10||d>60){ $('vInfo').textContent='Video dài '+Math.round(d)+' giây. Cần từ 10 đến 60 giây.'; return; }
+      video=f; $('vInfo').textContent='Video '+Math.round(d)+' giây, hợp lệ.'; }; v.src=URL.createObjectURL(f); };
+  function openForm(c){ editing=c||null; video=null; var kn=$('keepNote'); if(kn) kn.remove(); geo=null; $('fCue').reset(); drawSlots(); $('vInfo').textContent=''; $('cErr').textContent=''; $('geot').textContent='';
     $('fTitle').textContent=c?'Sửa tin '+c.code:'Đăng tin mới'; $('send').textContent=c?'Lưu và gửi duyệt lại':'Gửi tin để Chợ Bida duyệt';
     $('ar').value=prof.province||'';
     if(c){ $('br').value=c.brand||''; $('kd').value=c.kind; $('nm').value=c.name; $('sh').value=c.shaft||''; $('wt').value=c.weight||''; $('cd').value=c.condition||$('cd').value;
       $('ds').value=c.description||''; $('pr').value=c.price; $('ar').value=c.area; $('aDirect').checked=c.allow_direct; $('aSafe').checked=c.allow_safe;
-      $('pv').innerHTML=(c.photos||[]).map(function(u){return '<img src="'+CB.esc(u)+'" alt="">';}).join(''); }
+      $('tp').value=c.tip_mm||''; $('jt').value=c.joint||''; $('yr').value=c.bought_year||''; $('df').value=c.defects||''; $('vdl').value=c.video_url||'';
+      if(c.want_point) document.querySelector('input[name=hold][value=point]').checked=true;
+      $('slots').insertAdjacentHTML('beforebegin','<p class="hint" id="keepNote">Tin cũ có '+(c.photos||[]).length+' ảnh. Chọn ảnh mới vào các ô để thay toàn bộ, để trống thì giữ ảnh cũ.</p>'); }
     $('fCue').classList.remove('hide'); $('fCue').scrollIntoView({behavior:'smooth'}); }
   $('newBtn').onclick=function(){ openForm(null); };
   $('cancel').onclick=function(){ $('fCue').classList.add('hide'); };
-  $('ph').onchange=function(e){ files=[].slice.call(e.target.files,0,8); $('pv').innerHTML=files.map(function(f){return '<img src="'+URL.createObjectURL(f)+'" alt="">';}).join(''); };
   $('geo').onclick=function(){ navigator.geolocation.getCurrentPosition(function(p){ geo={lat:Math.round(p.coords.latitude*100)/100,lng:Math.round(p.coords.longitude*100)/100}; $('geot').textContent='Đã lấy vị trí.'; },function(){ $('geot').textContent='Không lấy được vị trí.'; }); };
   function shrink(f){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ var s=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas');
     c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); c.toBlob(ok,'image/jpeg',0.85); }; im.src=URL.createObjectURL(f); }); }
   $('fCue').onsubmit=async function(e){ e.preventDefault(); var b=$('send'); $('cErr').textContent='';
-    var keep=editing?(editing.photos||[]):[];
-    var minP=CB.isAcc($('kd').value)?1:3; if(files.length+ (files.length?0:keep.length) <minP){ $('cErr').textContent='Cần ít nhất '+minP+' ảnh.'; return; }
+    var keep=editing?(editing.photos||[]):[], S=slotsFor(), acc=CB.isAcc($('kd').value);
+    var anyNew=slotFiles.some(function(f){return f;});
+    if(anyNew||!keep.length){ var miss=S.filter(function(x,i){return x[1]&&!slotFiles[i];}).map(function(x){return x[0];});
+      if(miss.length){ $('cErr').textContent='Còn thiếu ảnh: '+miss.join('; ')+'.'; return; } }
+    var vlink=$('vdl').value.trim();
+    if(vlink && !/^https:\/\/([a-z0-9-]+\.)*(youtube\.com|youtu\.be|tiktok\.com|facebook\.com|fb\.watch|drive\.google\.com)\//i.test(vlink)){ $('cErr').textContent='Link video cần là YouTube, TikTok, Facebook hoặc Google Drive.'; return; }
+    if(!acc && !video && !vlink && !(editing&&editing.video_url)){ $('cErr').textContent='Cần video lăn cơ (tải lên hoặc dán link).'; return; }
+    if(!acc && (!$('tp').value.trim()||!$('jt').value)){ $('cErr').textContent='Điền đường kính đầu ngọn và kiểu ren.'; return; }
+    if(!$('yr').value.trim()||!$('df').value.trim()){ $('cErr').textContent='Điền năm mua và lỗi đã biết (ghi "Không có" nếu không có).'; return; }
     if(!$('aDirect').checked && !$('aSafe').checked){ $('cErr').textContent='Chọn ít nhất 1 cách bán.'; return; }
     var price=num($('pr').value); if(!price||price<100000){ $('cErr').textContent='Giá chưa đúng.'; return; }
     b.disabled=true; $('cErr').innerHTML='<span class="okmsg">Đang tải ảnh...</span>';
     try{
       var urls=keep;
+      var files=slotFiles.filter(function(f){return f;});
       if(files.length){ urls=[]; for(var i=0;i<files.length;i++){ var blob=await shrink(files[i]), path='u/'+user.id+'/'+crypto.randomUUID()+'.jpg';
         var up=await sb.storage.from('anh-co').upload(path,blob,{contentType:'image/jpeg'}); if(up.error) throw up.error;
         urls.push(sb.storage.from('anh-co').getPublicUrl(path).data.publicUrl); } }
+      var vurl=vlink||(editing&&editing.video_url)||null;
+      if(video){ $('cErr').innerHTML='<span class="okmsg">Đang tải video...</span>'; var ext=(video.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
+        var vp='u/'+user.id+'/'+crypto.randomUUID()+'.'+ext; var vu=await sb.storage.from('anh-co').upload(vp,video,{contentType:video.type||'video/mp4'});
+        if(vu.error) throw new Error('Chưa tải được video ('+vu.error.message+'). Bạn dán link YouTube hoặc TikTok thay thế nhé.');
+        vurl=sb.storage.from('anh-co').getPublicUrl(vp).data.publicUrl; }
       var brand=$('br').value.trim(); var mb=CB.BRANDS.filter(function(x){return x.toLowerCase()===brand.toLowerCase();})[0];
       var row={ seller_id:user.id, status:'pending', verified:false, is_new:false, reject_note:null,
         name:$('nm').value.trim(), brand:mb||brand||null, kind:$('kd').value, shaft:$('sh').value.trim()||null, weight:$('wt').value.trim()||null,
         condition:$('cd').value, description:$('ds').value.trim()||null, price:price, area:$('ar').value.trim(), province:prof.province||'Huế',
-        photos:urls, allow_direct:$('aDirect').checked, allow_safe:$('aSafe').checked,
+        photos:urls, video_url:vurl, tip_mm:$('tp').value.trim()||null, joint:$('jt').value||null, bought_year:$('yr').value.trim(), defects:$('df').value.trim(),
+        want_point:document.querySelector('input[name=hold]:checked').value==='point', allow_direct:$('aDirect').checked, allow_safe:$('aSafe').checked,
         owner_name:prof.full_name, owner_phone:prof.phone };
       if(geo){ row.lat=geo.lat; row.lng=geo.lng; }
-      var r= editing ? await sb.from('cues').update(row).eq('id',editing.id) : await sb.from('cues').insert(row);
+      var save=function(x){ return editing ? sb.from('cues').update(x).eq('id',editing.id) : sb.from('cues').insert(x); };
+      var r=await save(row);
+      if(r.error && /column|schema cache/i.test(r.error.message||'')){ // chưa chạy cap-nhat-5.sql: gộp thông số vào mô tả
+        var extra='Đầu ngọn: '+(row.tip_mm||'-')+' · Ren: '+(row.joint||'-')+' · Năm mua: '+row.bought_year+' · Lỗi: '+row.defects+(row.want_point?' · Muốn gửi Điểm Chợ Bida':'');
+        ['tip_mm','joint','bought_year','defects','want_point'].forEach(function(k){ delete row[k]; });
+        row.description=(extra+(row.description?'\n'+row.description:'')).slice(0,800); r=await save(row); }
       if(r.error) throw r.error;
       $('fCue').classList.add('hide'); await loadMine();
       $('mine').insertAdjacentHTML('afterbegin','<p class="card2 okmsg" style="margin:0"><b>Đã gửi tin.</b> Chợ Bida sẽ duyệt và báo bạn qua Zalo, thường trong ngày.</p>');

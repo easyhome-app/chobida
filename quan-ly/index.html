@@ -19,7 +19,7 @@
     <label for="pw">Mật khẩu</label><input id="pw" type="password" required autocomplete="current-password">
     <button class="btn" style="width:100%;margin-top:12px">Đăng nhập</button><p class="meta" id="lerr"></p></form>
   <div class="hide" id="app">
-    <div class="tabs"><button class="tab" data-v="wait">Chờ duyệt <span id="nWait"></span></button><button class="tab on" data-v="add">Đăng cơ</button><button class="tab" data-v="cues">Cơ đang có</button><button class="tab" data-v="ord">Đơn hàng <span id="nOrd"></span></button><button class="tab" data-v="req">Yêu cầu</button><button class="tab" data-v="ctv">CTV</button></div>
+    <div class="tabs"><button class="tab" data-v="wait">Chờ duyệt <span id="nWait"></span></button><button class="tab on" data-v="add">Đăng cơ</button><button class="tab" data-v="cues">Cơ đang có</button><button class="tab" data-v="ord">Đơn hàng <span id="nOrd"></span></button><button class="tab" data-v="req">Yêu cầu</button><button class="tab" data-v="ctv">CTV</button><button class="tab" data-v="pts">Điểm</button></div>
     <form class="box" id="v-add">
       <label for="ph">Ảnh (chụp đủ cả cây, ngọn, tip, ren, logo, cán)</label><input id="ph" type="file" accept="image/*" multiple><div class="pv" id="pv"></div>
       <div class="seg" id="cond"><button type="button" class="on" data-v="0">Cơ cũ (ký gửi)</button><button type="button" data-v="1">Cơ mới</button></div>
@@ -43,6 +43,7 @@
     <div class="box hide" id="v-req"></div>
     <div class="hide" id="v-ord"></div>
     <div class="box hide" id="v-ctv"></div>
+    <div class="box hide" id="v-pts"></div>
   </div>
 </main>
 <script src="/assets/config.js"></script>
@@ -60,7 +61,7 @@
     $('lerr').textContent=r.error?'Sai email hoặc mật khẩu.':''; boot(); };
   $('out').onclick=async function(){ await sb.auth.signOut(); boot(); };
   document.querySelectorAll('.tab').forEach(function(b){ b.onclick=function(){ document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');}); b.classList.add('on');
-    ['wait','add','cues','req','ord','ctv'].forEach(function(v){ $('v-'+v).classList.toggle('hide', v!==b.dataset.v); }); if(b.dataset.v==='cues') loadCues(); if(b.dataset.v==='wait') loadWait(); if(b.dataset.v==='req') loadReq(); if(b.dataset.v==='ord') loadOrd(); if(b.dataset.v==='ctv') loadCtv(); }; });
+    ['wait','add','cues','req','ord','ctv','pts'].forEach(function(v){ $('v-'+v).classList.toggle('hide', v!==b.dataset.v); }); if(b.dataset.v==='cues') loadCues(); if(b.dataset.v==='wait') loadWait(); if(b.dataset.v==='req') loadReq(); if(b.dataset.v==='ord') loadOrd(); if(b.dataset.v==='ctv') loadCtv(); if(b.dataset.v==='pts') loadPts(); }; });
   function shrink(f){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ var s=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas');
     c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); c.toBlob(ok,'image/jpeg',0.85); }; im.src=URL.createObjectURL(f); }); }
   $('ph').onchange=function(e){ files=[].slice.call(e.target.files,0,10); $('pv').innerHTML=files.map(function(f){return '<img src="'+URL.createObjectURL(f)+'" alt="">';}).join(''); };
@@ -141,6 +142,11 @@
     $('v-ctv').innerHTML=r.data.map(function(c){ return '<div class="row"><div style="flex:1"><b>'+CB.esc(c.name)+'</b> · <a target="_blank" href="https://zalo.me/'+CB.digits(c.phone)+'">'+CB.esc(c.phone)+'</a> · '+CB.esc(c.area)+'<div class="meta">'+CB.esc(c.level||'')+(c.can_repair?' · biết sửa cơ':'')+' · '+CB.esc(c.experience||'')+'</div></div>'+
       '<select class="sm" data-ctv="'+c.id+'" style="width:auto">'+[['new','Mới đăng ký'],['active','Đang làm'],['paused','Tạm nghỉ'],['rejected','Không nhận']].map(function(x){return '<option value="'+x[0]+'"'+(x[0]===c.status?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></div>'; }).join('')||'Chưa có ai đăng ký.';
     $('v-ctv').querySelectorAll('[data-ctv]').forEach(function(s){ s.onchange=async function(){ var x=await sb.from('ctv').update({status:s.value}).eq('id',s.dataset.ctv); if(x.error) alert(x.error.message); }; }); }
+  async function loadPts(){ var r=await sb.from('point_apply').select('*').order('created_at',{ascending:false});
+    if(r.error){ $('v-pts').textContent='Chưa có bảng Điểm. Chạy supabase/cap-nhat-5.sql.'; return; }
+    $('v-pts').innerHTML='<p class="meta">Đăng ký mở Điểm Chợ Bida ở tỉnh khác</p>'+(r.data.map(function(c){ return '<div class="row"><div style="flex:1"><b>'+CB.esc(c.shop)+'</b> · '+CB.esc(c.province)+' · '+CB.esc(c.name)+' <a target="_blank" href="https://zalo.me/'+CB.digits(c.phone)+'">'+CB.esc(c.phone)+'</a><div class="meta">'+CB.esc(c.address||'')+(c.can_repair?' · biết sửa cơ':'')+' · '+CB.esc(c.note||'')+'</div></div>'+
+      '<select class="sm" data-pa="'+c.id+'" style="width:auto">'+[['new','Mới'],['talking','Đang trao đổi'],['active','Đã mở điểm'],['rejected','Không hợp tác']].map(function(x){return '<option value="'+x[0]+'"'+(x[0]===c.status?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></div>'; }).join('')||'Chưa có ai đăng ký.');
+    $('v-pts').querySelectorAll('[data-pa]').forEach(function(s){ s.onchange=async function(){ var x=await sb.from('point_apply').update({status:s.value}).eq('id',s.dataset.pa); if(x.error) alert(x.error.message); }; }); }
   // Duyệt tin người bán gửi
   async function loadWait(){
     var r=await sb.from('cues').select('*').eq('status','pending').order('created_at',{ascending:true});
@@ -150,15 +156,19 @@
       return '<div style="border-bottom:1px solid var(--line);padding:12px 0"><div class="pv">'+(c.photos||[]).map(function(u){return '<a href="'+CB.esc(u)+'" target="_blank"><img src="'+CB.esc(u)+'" alt=""></a>';}).join('')+'</div>'+
         '<p style="margin:8px 0 2px"><b>'+CB.esc(c.code)+' · '+CB.esc(c.brand||'')+' · '+CB.esc(c.name)+'</b> · '+CB.vnd(c.price)+'</p>'+
         '<div class="meta">'+CB.esc(CB.KIND[c.kind]||c.kind)+' · '+CB.esc(c.condition||'')+' · '+CB.esc(c.area)+' · Ngọn: '+CB.esc(c.shaft||'-')+' · Nặng: '+CB.esc(c.weight||'-')+'</div>'+
+        '<div class="meta">Đầu ngọn: '+CB.esc(c.tip_mm||'-')+' · Ren: '+CB.esc(c.joint||'-')+' · Năm mua: '+CB.esc(c.bought_year||'-')+' · Lỗi: '+CB.esc(c.defects||'-')+'</div>'+
+        (c.video_url?'<div class="meta"><a target="_blank" rel="noopener" href="'+CB.esc(c.video_url)+'">Xem video lăn cơ</a></div>':'<div class="meta" style="color:#A33">Chưa có video</div>')+
+        (c.want_point?'<div class="meta" style="color:#B07A20"><b>Người bán muốn mang cơ đến Điểm Chợ Bida.</b> Hẹn ngày nhận, test xong mới tick "Đang ở Điểm Huế".</div>':'')+
         (c.description?'<div class="meta">'+CB.esc(c.description)+'</div>':'')+
         '<div class="meta">Người bán: <b>'+CB.esc(c.owner_name||'')+'</b> · <a href="https://zalo.me/'+CB.esc((c.owner_phone||'').replace(/[^0-9]/g,''))+'" target="_blank">'+CB.esc(c.owner_phone||'')+'</a> · Cho chọn: '+(c.allow_direct?'trực tiếp ':'')+(c.allow_safe?'qua Chợ Bida':'')+'</div>'+
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><label style="margin:0;font-weight:500"><input type="checkbox" data-vf="'+c.id+'" style="width:auto"> Đã kiểm định</label>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><label style="margin:0;font-weight:500"><input type="checkbox" data-vf="'+c.id+'" style="width:auto"> Đã test</label><label style="margin:0;font-weight:500"><input type="checkbox" data-pt="'+c.id+'" style="width:auto"> Đang ở Điểm Huế</label>'+
         '<button class="btn sm" data-ok="'+c.id+'">Duyệt, đăng lên chợ</button><button class="btn alt sm" data-no="'+c.id+'">Từ chối</button></div></div>'; }).join(''):'Không có tin nào chờ duyệt.';
   }
   $('v-wait').addEventListener('click',async function(e){
     var ok=e.target.closest('[data-ok]'), no=e.target.closest('[data-no]'), x;
-    if(ok){ var vf=document.querySelector('[data-vf="'+ok.dataset.ok+'"]').checked;
-      x=await sb.from('cues').update({status:'live',verified:vf,reject_note:null,created_at:new Date().toISOString()}).eq('id',ok.dataset.ok); if(x.error) alert(x.error.message); loadWait(); }
+    if(ok){ var vf=document.querySelector('[data-vf="'+ok.dataset.ok+'"]').checked, pt=document.querySelector('[data-pt="'+ok.dataset.ok+'"]').checked;
+      var up={status:'live',verified:vf||pt,reject_note:null,created_at:new Date().toISOString()}; if(pt) up.point='HUE';
+      x=await sb.from('cues').update(up).eq('id',ok.dataset.ok); if(x.error) alert(x.error.message); loadWait(); }
     if(no){ var why=prompt('Lý do từ chối (người bán sẽ thấy):','Ảnh chưa rõ, cần chụp thêm đầu tip và khớp ren'); if(why===null) return;
       x=await sb.from('cues').update({status:'rejected',reject_note:why}).eq('id',no.dataset.no); if(x.error) alert(x.error.message); loadWait(); }
   });
