@@ -6,7 +6,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 /* Header */
 .hd{position:sticky;top:0;z-index:20;background:#0B3F30;box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .hd-in{display:flex;align-items:center;gap:20px;height:68px}
-.hd .logo img{height:38px;width:auto}
+.hd .logo img{height:32px;width:auto}
 .hd-search{flex:1;max-width:560px;position:relative}
 .hd-search svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:#6B7570}
 .hd-search input{height:44px;border:0;border-radius:999px;padding:0 18px 0 42px;font-size:15px;background:#fff}
@@ -113,7 +113,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 @media (max-width:720px){
   .home .wrap{padding:0 14px}
   .hd-in{flex-wrap:wrap;height:auto;padding:10px 14px 12px!important;gap:10px}
-  .hd .logo img{height:32px}
+  .hd .logo img{height:28px}
   .hd-search{order:3;flex-basis:100%;max-width:none}
   .hd-nav a:not(.hd-cta){display:none}
   .hero{padding-top:26px}
