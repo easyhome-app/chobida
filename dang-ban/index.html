@@ -102,10 +102,9 @@
         <span>Ảnh thật, chụp hôm nay, đủ sáng, nét (cạnh dài từ 1200 px). Video quay liền một mạch, không cắt ghép. Thông tin sai so với thực tế thì tin bị gỡ và tài khoản bị khóa.</span></div>
       <label>Ảnh theo từng góc <span class="hint">(ô có dấu * là bắt buộc)</span></label>
       <div class="slots" id="slots"></div>
-      <label for="vdf">Video lăn cơ <span class="hint" id="vReq">*</span></label>
-      <p class="hint" style="margin:0 0 6px">10 đến 60 giây, quay liền: lăn ngọn và chuôi trên mặt bàn, vặn ren, quay cận đầu tip và logo. Tải video (tối đa 50 MB) hoặc dán link YouTube, TikTok, Facebook, Google Drive.</p>
-      <input id="vdf" type="file" accept="video/*">
-      <input id="vdl" type="url" placeholder="Hoặc dán link video" style="margin-top:6px">
+      <label for="vdl">Link video lăn cơ <span class="hint" id="vReq">*</span></label>
+      <p class="hint" style="margin:0 0 6px">10 đến 60 giây, quay liền: lăn ngọn và chuôi trên mặt bàn, vặn ren, quay cận đầu tip và logo. Đăng video lên YouTube (chế độ "Không công khai" cũng được), TikTok, Facebook hoặc Google Drive rồi dán link vào đây.</p>
+      <input id="vdl" type="url" placeholder="https://youtu.be/... hoặc https://www.tiktok.com/...">
       <p class="hint" id="vInfo"></p>
       <div class="two">
         <div><label for="br">Hãng</label><input id="br" list="brl" required placeholder="Predator, Mezz, Fury..."><datalist id="brl"></datalist></div>
@@ -238,11 +237,6 @@
     if(px<1200){ box.classList.add('bad'); box.classList.remove('ok'); slotFiles[i]=null; $('cErr').textContent='Ảnh "'+slotsFor()[i][0]+'" chưa đủ nét ('+px+' px). Chụp lại bằng camera chính, cạnh dài từ 1200 px.'; return; }
     box.classList.add('ok'); box.classList.remove('bad'); slotFiles[i]=f; $('cErr').textContent=''; });
   $('kd').addEventListener('change',drawSlots);
-  $('vdf').onchange=function(e){ var f=e.target.files[0]; video=null; $('vInfo').textContent=''; if(!f) return;
-    if(f.size>50*1024*1024){ $('vInfo').textContent='Video quá 50 MB. Quay ngắn lại hoặc dán link.'; return; }
-    var v=document.createElement('video'); v.preload='metadata'; v.onloadedmetadata=function(){ var d=v.duration;
-      if(d<10||d>60){ $('vInfo').textContent='Video dài '+Math.round(d)+' giây. Cần từ 10 đến 60 giây.'; return; }
-      video=f; $('vInfo').textContent='Video '+Math.round(d)+' giây, hợp lệ.'; }; v.src=URL.createObjectURL(f); };
   function openForm(c){ editing=c||null; video=null; var kn=$('keepNote'); if(kn) kn.remove(); geo=null; $('fCue').reset(); drawSlots(); $('vInfo').textContent=''; $('cErr').textContent=''; $('geot').textContent='';
     $('fTitle').textContent=c?'Sửa tin '+c.code:'Đăng tin mới'; $('send').textContent=c?'Lưu và gửi duyệt lại':'Gửi tin để Chợ Bida duyệt';
     $('ar').value=prof.province||'';
@@ -255,8 +249,8 @@
   $('newBtn').onclick=function(){ openForm(null); };
   $('cancel').onclick=function(){ $('fCue').classList.add('hide'); };
   $('geo').onclick=function(){ navigator.geolocation.getCurrentPosition(function(p){ geo={lat:Math.round(p.coords.latitude*100)/100,lng:Math.round(p.coords.longitude*100)/100}; $('geot').textContent='Đã lấy vị trí.'; },function(){ $('geot').textContent='Không lấy được vị trí.'; }); };
-  function shrink(f){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ var s=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas');
-    c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); c.toBlob(ok,'image/jpeg',0.85); }; im.src=URL.createObjectURL(f); }); }
+  function shrink(f,max){ max=max||1600; return new Promise(function(ok){ var im=new Image(); im.onload=function(){ var s=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement('canvas');
+    c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); c.toBlob(ok,'image/jpeg',max<1000?0.78:0.82); }; im.src=URL.createObjectURL(f); }); }
   $('fCue').onsubmit=async function(e){ e.preventDefault(); var b=$('send'); $('cErr').textContent='';
     var keep=editing?(editing.photos||[]):[], S=slotsFor(), acc=CB.isAcc($('kd').value);
     var anyNew=slotFiles.some(function(f){return f;});
@@ -264,7 +258,7 @@
       if(miss.length){ $('cErr').textContent='Còn thiếu ảnh: '+miss.join('; ')+'.'; return; } }
     var vlink=$('vdl').value.trim();
     if(vlink && !/^https:\/\/([a-z0-9-]+\.)*(youtube\.com|youtu\.be|tiktok\.com|facebook\.com|fb\.watch|drive\.google\.com)\//i.test(vlink)){ $('cErr').textContent='Link video cần là YouTube, TikTok, Facebook hoặc Google Drive.'; return; }
-    if(!acc && !video && !vlink && !(editing&&editing.video_url)){ $('cErr').textContent='Cần video lăn cơ (tải lên hoặc dán link).'; return; }
+    if(!acc && !vlink){ $('cErr').textContent='Cần link video lăn cơ.'; return; }
     if(!acc && (!$('tp').value.trim()||!$('jt').value)){ $('cErr').textContent='Điền đường kính đầu ngọn và kiểu ren.'; return; }
     if(!$('yr').value.trim()||!$('df').value.trim()){ $('cErr').textContent='Điền năm mua và lỗi đã biết (ghi "Không có" nếu không có).'; return; }
     if(!$('aDirect').checked && !$('aSafe').checked){ $('cErr').textContent='Chọn ít nhất 1 cách bán.'; return; }
@@ -275,12 +269,9 @@
       var files=slotFiles.filter(function(f){return f;});
       if(files.length){ urls=[]; for(var i=0;i<files.length;i++){ var blob=await shrink(files[i]), path='u/'+user.id+'/'+crypto.randomUUID()+'.jpg';
         var up=await sb.storage.from('anh-co').upload(path,blob,{contentType:'image/jpeg'}); if(up.error) throw up.error;
+        if(i===0){ var tb=await shrink(files[i],600); await sb.storage.from('anh-co').upload(path.replace(/\.jpg$/,'_t.jpg'),tb,{contentType:'image/jpeg'}); }
         urls.push(sb.storage.from('anh-co').getPublicUrl(path).data.publicUrl); } }
-      var vurl=vlink||(editing&&editing.video_url)||null;
-      if(video){ $('cErr').innerHTML='<span class="okmsg">Đang tải video...</span>'; var ext=(video.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
-        var vp='u/'+user.id+'/'+crypto.randomUUID()+'.'+ext; var vu=await sb.storage.from('anh-co').upload(vp,video,{contentType:video.type||'video/mp4'});
-        if(vu.error) throw new Error('Chưa tải được video ('+vu.error.message+'). Bạn dán link YouTube hoặc TikTok thay thế nhé.');
-        vurl=sb.storage.from('anh-co').getPublicUrl(vp).data.publicUrl; }
+      var vurl=vlink||null;
       var brand=$('br').value.trim(); var mb=CB.BRANDS.filter(function(x){return x.toLowerCase()===brand.toLowerCase();})[0];
       var row={ seller_id:user.id, status:'pending', verified:false, is_new:false, reject_note:null,
         name:$('nm').value.trim(), brand:mb||brand||null, kind:$('kd').value, shaft:$('sh').value.trim()||null, weight:$('wt').value.trim()||null,

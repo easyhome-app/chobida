@@ -6,7 +6,7 @@
       ['Đặt mua','Gửi đơn, chưa cần trả tiền.'],
       ['Chợ Bida xác nhận và giữ món','Liên hệ người bán trong vòng 2 giờ (giờ làm việc), khóa món ở trạng thái "Có người giữ".'],
       ['Thanh toán vào Chợ Bida','Chuyển khoản toàn bộ, hoặc cọc 10% rồi trả phần còn lại khi nhận. Tiền nằm ở Chợ Bida, người bán chưa nhận.'],
-      ['CTV Chợ Bida test cơ','Kiểm tra độ thẳng, ren, tip, vết nứt và hàng thật. Bạn nhận video và phiếu test. Không đạt thì hoàn 100%.'],
+      ['Chợ Bida kiểm tra cơ','Test tại Điểm Chợ Bida Huế, hoặc kiểm tra qua video call nếu người bán ở xa (cơ từ 10 triệu: gửi về Điểm Huế test nếu bạn muốn). Bạn nhận video và phiếu test. Không đạt thì hoàn 100%.'],
       ['Giao hàng hoặc hẹn nhận','Đóng ống cứng giao tận nơi, hoặc nhận tại điểm hẹn có CTV Chợ Bida.'],
       ['Bạn kiểm tra '+(C.holdDays||3)+' ngày','Đúng phiếu test thì bấm "Đã nhận, hài lòng". Có vấn đề thì bấm "Khiếu nại", Chợ Bida đứng ra xử lý với người bán.'],
       ['Chợ Bida chuyển tiền cho người bán','Chỉ khi bạn đã hài lòng hoặc hết '+(C.holdDays||3)+' ngày không khiếu nại.']
