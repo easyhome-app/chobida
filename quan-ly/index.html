@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Quản lý | Chợ Bida</title>
 <link rel="icon" href="/favicon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=20261220b">
+<link rel="stylesheet" href="/assets/app.css?v=20261220c">
 <style>.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:var(--soft)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sm{height:38px;font-size:13px;padding:0 10px;border-radius:10px}.pv{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pv img{width:64px;height:64px;object-fit:cover;border-radius:8px}</style>
 </head>
@@ -19,7 +19,7 @@
     <label for="pw">Mật khẩu</label><input id="pw" type="password" required autocomplete="current-password">
     <button class="btn" style="width:100%;margin-top:12px">Đăng nhập</button><p class="meta" id="lerr"></p></form>
   <div class="hide" id="app">
-    <div class="tabs"><button class="tab" data-v="wait">Chờ duyệt <span id="nWait"></span></button><button class="tab on" data-v="add">Đăng cơ</button><button class="tab" data-v="cues">Cơ đang có</button><button class="tab" data-v="ord">Đơn hàng <span id="nOrd"></span></button><button class="tab" data-v="req">Yêu cầu</button><button class="tab" data-v="ctv">CTV</button><button class="tab" data-v="pts">Điểm</button></div>
+    <div class="tabs"><button class="tab" data-v="wait">Chờ duyệt <span id="nWait"></span></button><button class="tab on" data-v="add">Đăng cơ</button><button class="tab" data-v="cues">Cơ đang có</button><button class="tab" data-v="ord">Đơn hàng <span id="nOrd"></span></button><button class="tab" data-v="req">Yêu cầu</button><button class="tab" data-v="ctv">CTV</button><button class="tab" data-v="pts">Điểm</button><button class="tab" data-v="rv">Đánh giá</button></div>
     <form class="box" id="v-add">
       <label for="ph">Ảnh (chụp đủ cả cây, ngọn, tip, ren, logo, cán)</label><input id="ph" type="file" accept="image/*" multiple><div class="pv" id="pv"></div>
       <div class="seg" id="cond"><button type="button" class="on" data-v="0">Cơ cũ (ký gửi)</button><button type="button" data-v="1">Cơ mới</button></div>
@@ -44,12 +44,13 @@
     <div class="hide" id="v-ord"></div>
     <div class="box hide" id="v-ctv"></div>
     <div class="box hide" id="v-pts"></div>
+    <div class="hide" id="v-rv"></div>
   </div>
 </main>
-<script src="/assets/config.js?v=20261220b"></script>
-<script src="/assets/supabase.js?v=20261220b"></script>
-<script src="/assets/common.js?v=20261220b"></script>
-<script src="/assets/flow.js?v=20261220b"></script>
+<script src="/assets/config.js?v=20261220c"></script>
+<script src="/assets/supabase.js?v=20261220c"></script>
+<script src="/assets/common.js?v=20261220c"></script>
+<script src="/assets/flow.js?v=20261220c"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
@@ -61,7 +62,7 @@
     $('lerr').textContent=r.error?'Sai email hoặc mật khẩu.':''; boot(); };
   $('out').onclick=async function(){ await sb.auth.signOut(); boot(); };
   document.querySelectorAll('.tab').forEach(function(b){ b.onclick=function(){ document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');}); b.classList.add('on');
-    ['wait','add','cues','req','ord','ctv','pts'].forEach(function(v){ $('v-'+v).classList.toggle('hide', v!==b.dataset.v); }); if(b.dataset.v==='cues') loadCues(); if(b.dataset.v==='wait') loadWait(); if(b.dataset.v==='req') loadReq(); if(b.dataset.v==='ord') loadOrd(); if(b.dataset.v==='ctv') loadCtv(); if(b.dataset.v==='pts') loadPts(); }; });
+    ['wait','add','cues','req','ord','ctv','pts','rv'].forEach(function(v){ $('v-'+v).classList.toggle('hide', v!==b.dataset.v); }); if(b.dataset.v==='cues') loadCues(); if(b.dataset.v==='wait') loadWait(); if(b.dataset.v==='req') loadReq(); if(b.dataset.v==='ord') loadOrd(); if(b.dataset.v==='rv') loadRv(); if(b.dataset.v==='ctv') loadCtv(); if(b.dataset.v==='pts') loadPts(); }; });
   function shrink(f){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ var s=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas');
     c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); c.toBlob(ok,'image/jpeg',0.85); }; im.src=URL.createObjectURL(f); }); }
   $('ph').onchange=function(e){ files=[].slice.call(e.target.files,0,10); $('pv').innerHTML=files.map(function(f){return '<img src="'+URL.createObjectURL(f)+'" alt="">';}).join(''); };
@@ -104,12 +105,18 @@
     var codes=r.data.filter(function(o){return o.kind==='used';}).map(function(o){return o.items[0].code;}), cues={};
     if(codes.length){ var c=await sb.from('cues').select('id,code,price,owner_name,owner_phone,status').in('code',codes); (c.data||[]).forEach(function(x){cues[x.code]=x;}); }
     var fee=(CB.C.feePercent||10)/100;
+    var rvs=await sb.from('reviews').select('*').limit(1000), RV=rvs.data||[], BK={};
+    r.data.forEach(function(o){ if(!o.buyer_key) return; var b=BK[o.buyer_key]=BK[o.buyer_key]||{n:0,disp:0,canc:0,s:0,k:0}; b.n++; if(o.status==='disputed'||o.dispute_note) b.disp++; if(o.status==='cancelled') b.canc++; });
+    RV.forEach(function(x){ if(x.dir==='s2b'&&x.buyer_key&&BK[x.buyer_key]){ BK[x.buyer_key].s+=x.stars; BK[x.buyer_key].k++; } });
+    function bkLine(o){ var b=BK[o.buyer_key]; if(!b) return ''; var bad=b.canc>=2||b.disp>=2||(b.k&&b.s/b.k<3);
+      return '<div class="meta"'+(bad?' style="color:#A33"':'')+'>Mã khách <b>'+CB.esc(o.buyer_key)+'</b> · '+b.n+' đơn · '+b.canc+' hủy · '+b.disp+' khiếu nại'+(b.k?' · người bán chấm '+(b.s/b.k).toFixed(1)+'★ ('+b.k+')':'')+(bad?' · <b>cẩn thận</b>':'')+'</div>'; }
+    function rvLine(o){ return RV.filter(function(x){return x.order_id===o.id;}).map(function(x){ return '<div class="meta">'+(x.dir==='b2s'?'Khách chấm người bán':'Người bán chấm khách')+': '+'★'.repeat(x.stars)+(x.tags&&x.tags.length?' · '+CB.esc(x.tags.join(', ')):'')+(x.comment?' · “'+CB.esc(x.comment)+'”':'')+'</div>'; }).join(''); }
     $('v-ord').innerHTML=r.data.map(function(o){ var cu=o.kind==='used'?cues[o.items[0].code]:null;
       var due=o.kind==='used'&&o.status==='delivered'&&!o.payout_at;
       return '<div class="box" style="margin-bottom:12px" data-o="'+o.id+'">'+
         '<div style="display:flex;justify-content:space-between;gap:8px"><b>'+CB.esc(o.code)+' · '+KIND_O[o.kind]+'</b><span class="meta">'+new Date(o.created_at).toLocaleString('vi-VN')+'</span></div>'+
         o.items.map(function(i){return '<div class="meta">'+CB.esc(i.code||'')+' '+CB.esc(i.name)+(i.qty>1?' × '+i.qty:'')+' · '+CB.vnd(i.price*(i.qty||1))+(i.link?' · '+CB.esc(i.link):'')+'</div>';}).join('')+
-        '<div class="meta">Khách: <b>'+CB.esc(o.name)+'</b> · <a target="_blank" href="https://zalo.me/'+CB.digits(o.phone)+'">'+CB.esc(o.phone)+'</a> · '+CB.esc((o.province||'')+' '+(o.address||''))+'</div>'+
+        '<div class="meta">Khách: <b>'+CB.esc(o.name)+'</b> · <a target="_blank" href="https://zalo.me/'+CB.digits(o.phone)+'">'+CB.esc(o.phone)+'</a> · '+CB.esc((o.province||'')+' '+(o.address||''))+'</div>'+bkLine(o)+rvLine(o)+
         '<div class="meta">'+(o.delivery==='meet'?'Hẹn gặp':'Giao tận nơi')+' · '+(o.pay==='bank'?'Chuyển khoản':(o.kind==='used'?'Cọc 10% + COD':'COD'))+(o.test_role?' · '+(o.test_role==='seller'?'Người bán đặt':'Người mua đặt')+' · '+CB.esc(o.test_when||''):'')+(o.test_fee?' · phí test '+CB.vnd(o.test_fee):'')+'</div>'+
         (o.note?'<div class="meta">Ghi chú: '+CB.esc(o.note)+'</div>':'')+
         (cu?'<div class="meta">Người bán: <b>'+CB.esc(cu.owner_name||'')+'</b> <a target="_blank" href="https://zalo.me/'+CB.digits(cu.owner_phone)+'">'+CB.esc(cu.owner_phone||'')+'</a> · tin đang: '+cu.status+'</div>':'')+
@@ -148,6 +155,18 @@
       '<select class="sm" data-pa="'+c.id+'" style="width:auto">'+[['new','Mới'],['talking','Đang trao đổi'],['active','Đã mở điểm'],['rejected','Không hợp tác']].map(function(x){return '<option value="'+x[0]+'"'+(x[0]===c.status?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></div>'; }).join('')||'Chưa có ai đăng ký.');
     $('v-pts').querySelectorAll('[data-pa]').forEach(function(s){ s.onchange=async function(){ var x=await sb.from('point_apply').update({status:s.value}).eq('id',s.dataset.pa); if(x.error) alert(x.error.message); }; }); }
   // Duyệt tin người bán gửi
+  async function loadRv(){
+    var r=await sb.from('reviews').select('*').order('created_at',{ascending:false}).limit(300);
+    if(r.error){ $('v-rv').innerHTML='<p class="box">Chưa có bảng đánh giá. Chạy file supabase/cap-nhat-6.sql trong Supabase. ('+CB.esc(r.error.message)+')</p>'; return; }
+    var pr=await sb.from('profiles').select('user_id,alias,full_name'), A={}; (pr.data||[]).forEach(function(p){A[p.user_id]=p;});
+    $('v-rv').innerHTML=r.data.length?r.data.map(function(x){ var s=A[x.seller_id]||{};
+      return '<div class="box" style="margin-bottom:10px'+(x.hidden?';opacity:.55':'')+'"><b>'+(x.dir==='b2s'?'Khách '+CB.esc(x.buyer_key)+' chấm người bán '+CB.esc(s.alias||''):'Người bán '+CB.esc(s.alias||'')+' chấm khách '+CB.esc(x.buyer_key))+'</b> · '+'★'.repeat(x.stars)+
+        '<div class="meta">'+CB.esc(x.cue_name||'')+' · '+new Date(x.created_at).toLocaleString('vi-VN')+' · người bán thật: '+CB.esc(s.full_name||'')+'</div>'+
+        (x.tags&&x.tags.length?'<div class="meta">'+CB.esc(x.tags.join(', '))+'</div>':'')+(x.comment?'<div>'+CB.esc(x.comment)+'</div>':'')+
+        '<button class="btn alt sm" style="margin-top:6px" data-rvh="'+x.id+'" data-h="'+(x.hidden?0:1)+'">'+(x.hidden?'Hiện lại':'Ẩn (vi phạm)')+'</button></div>'; }).join(''):'<p class="box">Chưa có đánh giá nào.</p>';
+  }
+  document.addEventListener('click',async function(e){ var h=e.target.closest('[data-rvh]'); if(!h) return;
+    var x=await sb.from('reviews').update({hidden:h.dataset.h==='1'}).eq('id',h.dataset.rvh); if(x.error) alert(x.error.message); loadRv(); });
   async function loadWait(){
     var r=await sb.from('cues').select('*').eq('status','pending').order('created_at',{ascending:true});
     if(r.error){ $('v-wait').textContent=r.error.message; return; }
@@ -161,11 +180,13 @@
         (c.want_point?'<div class="meta" style="color:#B07A20"><b>Người bán muốn mang cơ đến Điểm Chợ Bida.</b> Hẹn ngày nhận, test xong mới tick "Đang ở Điểm Huế".</div>':'')+
         (c.description?'<div class="meta">'+CB.esc(c.description)+'</div>':'')+
         '<div class="meta">Người bán: <b>'+CB.esc(c.owner_name||'')+'</b> · <a href="https://zalo.me/'+CB.esc((c.owner_phone||'').replace(/[^0-9]/g,''))+'" target="_blank">'+CB.esc(c.owner_phone||'')+'</a> · Cho chọn: '+(c.allow_direct?'trực tiếp ':'')+(c.allow_safe?'qua Chợ Bida':'')+'</div>'+
+        '<div class="meta" style="color:#B07A20">Soi từng ảnh: không có số điện thoại, tên shop, logo, chữ ký, watermark.</div>'+
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><label style="margin:0;font-weight:500"><input type="checkbox" data-vf="'+c.id+'" style="width:auto"> Đã kiểm tra qua video call</label><label style="margin:0;font-weight:500"><input type="checkbox" data-pt="'+c.id+'" style="width:auto"> Đang ở Điểm Huế</label>'+
-        '<button class="btn sm" data-ok="'+c.id+'">Duyệt, đăng lên chợ</button><button class="btn alt sm" data-no="'+c.id+'">Từ chối</button></div></div>'; }).join(''):'Không có tin nào chờ duyệt.';
+        '<button class="btn sm" data-ok="'+c.id+'">Duyệt, đăng lên chợ</button><button class="btn alt sm" data-no="'+c.id+'">Từ chối</button><button class="btn alt sm" data-wm="'+c.id+'">Từ chối: ảnh có SĐT/logo</button></div></div>'; }).join(''):'Không có tin nào chờ duyệt.';
   }
   $('v-wait').addEventListener('click',async function(e){
-    var ok=e.target.closest('[data-ok]'), no=e.target.closest('[data-no]'), x;
+    var ok=e.target.closest('[data-ok]'), no=e.target.closest('[data-no]'), wm=e.target.closest('[data-wm]'), x;
+    if(wm){ x=await sb.from('cues').update({status:'rejected',reject_note:'Ảnh có số điện thoại, tên shop, logo hoặc watermark. Bạn chụp lại ảnh sạch (không chèn chữ) rồi gửi lại tin.'}).eq('id',wm.dataset.wm); if(x.error) alert(x.error.message); loadWait(); return; }
     if(ok){ var vf=document.querySelector('[data-vf="'+ok.dataset.ok+'"]').checked, pt=document.querySelector('[data-pt="'+ok.dataset.ok+'"]').checked;
       var up={status:'live',verified:vf||pt,reject_note:null,created_at:new Date().toISOString()}; if(pt) up.point='HUE';
       x=await sb.from('cues').update(up).eq('id',ok.dataset.ok); if(x.error) alert(x.error.message); loadWait(); }

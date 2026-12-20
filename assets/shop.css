@@ -53,3 +53,19 @@
 .ft2-in div:last-child{display:flex;flex-wrap:wrap;gap:6px 18px;max-width:640px}
 .ft2 a{color:#C9DDD3;text-decoration:none;font-size:14px}.ft2 a:hover{color:#fff}
 @media(max-width:860px){.pd,.co-grid{grid-template-columns:1fr}.pd-img{position:static}.pd h1{font-size:23px}}
+
+/* Đánh giá, uy tín (ẩn tên thật) */
+.stars{color:#D8D3C6;letter-spacing:1px;white-space:nowrap}.stars i{font-style:normal}.stars i.on{color:#E8A33D}
+.rep{margin-top:16px}
+.rep-hd{display:flex;gap:12px;align-items:center}
+.rep-av{flex:0 0 44px;height:44px;border-radius:50%;background:#0E4D3A;color:#E8A33D;display:grid;place-items:center;font-weight:800;font-size:15px}
+.rep-meta{font-size:13px;color:#5B635F;margin-top:2px;line-height:1.5}
+.rep-new{background:#FFF4E0;color:#8A5A12;border-radius:6px;padding:1px 6px;font-weight:700}
+.rep-note{font-size:13px;color:#6B7570;margin:10px 0 4px}
+.rv{border-top:1px solid #EEEAE0;padding:10px 0}.rv p{margin:4px 0;font-size:14px}.rv small{color:#8A928E;font-size:12px}
+.rv-tags em{font-style:normal;font-size:12px;background:#E6EFEA;color:#0E4D3A;border-radius:999px;padding:2px 8px;margin:0 4px 4px 0;display:inline-block}
+.rate-f{display:grid;gap:10px}
+.star-in{display:flex;gap:6px}.star-in button{border:0;background:none;font-size:34px;line-height:1;color:#D8D3C6;cursor:pointer;padding:0}.star-in button.on{color:#E8A33D}
+.tag-in{display:flex;flex-wrap:wrap;gap:6px}.tag-in button{border:1px solid #DCD7CA;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.tag-in button.on{background:#0E4D3A;border-color:#0E4D3A;color:#fff}
+.sale{display:grid;gap:6px;padding:12px 0;border-top:1px solid #EEEAE0}.sale:first-child{border-top:0}

@@ -8,9 +8,9 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261220b">
-<link rel="stylesheet" href="/assets/home.css?v=20261220b">
-<link rel="stylesheet" href="/assets/shop.css?v=20261220b">
+<link rel="stylesheet" href="/assets/app.css?v=20261220c">
+<link rel="stylesheet" href="/assets/home.css?v=20261220c">
+<link rel="stylesheet" href="/assets/shop.css?v=20261220c">
 <style>
 .sell{max-width:760px!important;padding-top:28px!important;padding-bottom:40px!important}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 22px}
@@ -93,13 +93,15 @@
 
   <!-- Khu người bán -->
   <section class="hide" id="vSeller">
-    <div class="bar"><div><b id="hello"></b><div class="hint">Tin của bạn</div></div><button class="btn amber" id="newBtn">+ Đăng tin mới</button></div>
+    <div class="bar"><div><b id="hello"></b><div class="hint" id="myRep">Tin của bạn</div></div><button class="btn amber" id="newBtn">+ Đăng tin mới</button></div>
     <div class="mine" id="mine"></div>
+    <section class="card2 hide" id="salesBox" style="margin-top:14px"><h2 style="margin:0 0 4px;font-size:18px">Đơn bán qua Chợ Bida</h2><p class="hint" style="margin:0 0 6px">Bạn chỉ thấy mã khách (K-xxxxx). Tên, số điện thoại người mua do Chợ Bida giữ.</p><div id="sales"></div></section>
 
     <form class="card2 hide" id="fCue" style="margin-top:14px">
       <h2 style="margin:0;font-size:20px" id="fTitle">Đăng tin mới</h2>
       <div class="rules"><b>Quy định đăng tin của Chợ Bida</b>
-        <span>Ảnh thật, chụp hôm nay, đủ sáng, nét (cạnh dài từ 1200 px). Video quay liền một mạch, không cắt ghép. Thông tin sai so với thực tế thì tin bị gỡ và tài khoản bị khóa.</span></div>
+        <span>Ảnh thật, chụp hôm nay, đủ sáng, nét (cạnh dài từ 1200 px). Video quay liền một mạch, không cắt ghép. Thông tin sai so với thực tế thì tin bị gỡ và tài khoản bị khóa.</span>
+        <span><b>Không chèn số điện thoại, tên shop, logo, chữ ký hay watermark lên ảnh.</b> Mô tả không ghi số điện thoại, Zalo, Facebook. Người mua liên hệ qua Chợ Bida, tin vi phạm sẽ bị từ chối.</span></div>
       <label>Ảnh theo từng góc <span class="hint">(ô có dấu * là bắt buộc)</span></label>
       <div class="slots" id="slots"></div>
       <label for="vdl">Link video lăn cơ <span class="hint" id="vReq">*</span></label>
@@ -139,7 +141,7 @@
       <h3 style="margin:18px 0 0;font-size:15px">Người mua được chọn</h3>
       <label class="chk"><input type="checkbox" id="aDirect" checked><span><b>Hẹn xem trực tiếp</b><br><span class="hint">Chợ Bida gửi thông tin người mua để bạn hẹn gặp. Miễn phí.</span></span></label>
       <label class="chk"><input type="checkbox" id="aSafe" checked><span><b>Mua qua Chợ Bida</b><br><span class="hint">Chợ Bida kiểm định, giao cơ và giữ tiền giúp. Phí <span id="fee">10</span>% trên giá bán, chỉ thu khi bán được.</span></span></label>
-      <label class="chk"><input type="checkbox" id="agree" required><span>Tôi cam kết món hàng là của tôi, ảnh và mô tả đúng sự thật, không phải hàng giả. Tôi đồng ý ủy thác cho Chợ Bida bán hộ khi người mua chọn "Mua qua Chợ Bida": Chợ Bida thu tiền của người mua và chuyển cho tôi sau khi người mua nhận hàng hài lòng (hoặc hết 3 ngày không khiếu nại), đã trừ phí 10%. Nếu món hàng không đúng mô tả, Chợ Bida được hoàn tiền cho người mua.</span></label>
+      <label class="chk"><input type="checkbox" id="agree" required><span>Tôi cam kết món hàng là của tôi, ảnh và mô tả đúng sự thật, không phải hàng giả, ảnh không chèn số điện thoại hay logo. Tôi đồng ý ủy thác cho Chợ Bida bán hộ khi người mua chọn "Mua qua Chợ Bida": Chợ Bida thu tiền của người mua và chuyển cho tôi sau khi người mua nhận hàng hài lòng (hoặc hết 3 ngày không khiếu nại), đã trừ phí 10%. Nếu món hàng không đúng mô tả, Chợ Bida được hoàn tiền cho người mua.</span></label>
       <button class="btn" style="width:100%;margin-top:6px" id="send">Gửi tin để Chợ Bida duyệt</button>
       <button type="button" class="btn alt" style="width:100%;margin-top:8px" id="cancel">Hủy</button>
       <p class="err" id="cErr"></p>
@@ -148,9 +150,10 @@
 </main>
 <datalist id="provs"><option>Huế</option><option>Đà Nẵng</option><option>Quảng Trị</option><option>Quảng Bình</option><option>Quảng Nam</option><option>Quảng Ngãi</option><option>Hà Tĩnh</option><option>Nghệ An</option><option>Bình Định</option><option>Gia Lai</option><option>Khánh Hòa</option><option>Hà Nội</option><option>TP Hồ Chí Minh</option></datalist>
 
-<script src="/assets/config.js?v=20261220b"></script>
-<script src="/assets/supabase.js?v=20261220b"></script>
-<script src="/assets/common.js?v=20261220b"></script>
+<script src="/assets/config.js?v=20261220c"></script>
+<script src="/assets/supabase.js?v=20261220c"></script>
+<script src="/assets/common.js?v=20261220c"></script>
+<script src="/assets/rate.js?v=20261220c"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id);};
@@ -174,7 +177,8 @@
     var r=await sb.from('profiles').select('*').eq('user_id',user.id).maybeSingle(); prof=r.data;
     if(!prof){ var m=user.user_metadata||{}; $('pName').value=m.full_name||''; $('pPhone').value=m.phone||''; show('vProfile'); return; }
     if(prof.blocked){ show('vSeller'); $('mine').innerHTML='<p class="card2">Tài khoản đang bị tạm khóa. Liên hệ Chợ Bida để biết thêm.</p>'; $('newBtn').classList.add('hide'); return; }
-    $('hello').textContent='Chào '+prof.full_name; show('vSeller'); loadMine();
+    $('hello').textContent='Chào '+prof.full_name; show('vSeller'); loadMine(); loadSales();
+    if(prof.alias) RATE.rep(prof.alias).then(function(r){ if(r) $('myRep').innerHTML='Trên chợ bạn hiện là <b>'+CB.esc(r.alias)+'</b> · '+(r.n?RATE.stars(r.avg)+' '+String(r.avg).replace('.',',')+' ('+r.n+' đánh giá)':'chưa có đánh giá')+' · đã bán '+r.sold; });
   }
 
   // Đăng nhập / đăng ký
@@ -215,6 +219,19 @@
       return '<div class="mrow">'+img+'<div style="min-width:0"><b>'+CB.esc(c.name)+'</b><div class="hint">'+CB.vnd(c.price)+' · Mã '+CB.esc(c.code)+'</div>'+
         (c.status==='rejected'&&c.reject_note?'<div class="hint" style="color:#B42318">Lý do: '+CB.esc(c.reject_note)+'</div>':'')+'<div class="hint">'+act+'</div></div><span class="st '+c.status+'">'+(ST[c.status]||c.status)+'</span></div>';
     }).join(''):'<p class="card2" style="text-align:center">Bạn chưa có tin nào. Bấm <b>Đăng tin mới</b> để bắt đầu.</p>';
+  }
+  var OST={'new':'Mới đặt',confirmed:'Đã xác nhận',paid:'Khách đã trả tiền',inspecting:'Đang kiểm tra',approved:'Đạt kiểm tra',shipping:'Đang giao',delivered:'Khách đã nhận',disputed:'Đang khiếu nại',done:'Hoàn tất',cancelled:'Đã hủy',refunded:'Đã hoàn tiền'};
+  async function loadSales(){
+    var r=await sb.rpc('seller_orders'); if(r.error||!r.data||!r.data.length) return;
+    $('salesBox').classList.remove('hide');
+    $('sales').innerHTML=r.data.map(function(o,i){
+      var can=!o.rated && ['delivered','done','cancelled','refunded'].indexOf(o.status)>=0;
+      return '<div class="sale"><div><b>'+CB.esc(o.name)+'</b> <span class="st">'+(OST[o.status]||o.status)+'</span></div><div class="hint">'+CB.esc(o.code)+' · Khách '+CB.esc(o.buyer)+' · '+CB.vnd(o.price)+(o.payout_at?' · Đã nhận '+CB.vnd(o.payout_amount||0):'')+'</div>'+
+        (o.got?'<div class="hint">Khách chấm bạn: '+RATE.stars(o.got.stars)+(o.got.comment?' “'+CB.esc(o.got.comment)+'”':'')+'</div>':'')+
+        (can?'<div data-rate="'+i+'">'+RATE.form(RATE.TAGS_BUYER,'Đánh giá khách '+o.buyer)+'</div>':(o.rated?'<div class="hint">Bạn đã đánh giá khách này.</div>':''))+'</div>';
+    }).join('');
+    document.querySelectorAll('[data-rate]').forEach(function(el){ var o=r.data[+el.dataset.rate];
+      RATE.bind(el,async function(s,tg,c){ var x=await sb.rpc('rate_buyer',{p_code:o.code,p_stars:s,p_tags:tg,p_comment:c||null}); if(x.error) throw x.error; loadSales(); }); });
   }
   $('mine').addEventListener('click',async function(e){
     var ed=e.target.closest('[data-edit]'), dl=e.target.closest('[data-del]');
@@ -261,6 +278,7 @@
     if(!acc && !vlink){ $('cErr').textContent='Cần link video lăn cơ.'; return; }
     if(!acc && (!$('tp').value.trim()||!$('jt').value)){ $('cErr').textContent='Điền đường kính đầu ngọn và kiểu ren.'; return; }
     if(!$('yr').value.trim()||!$('df').value.trim()){ $('cErr').textContent='Điền năm mua và lỗi đã biết (ghi "Không có" nếu không có).'; return; }
+    if(RATE.CONTACT.test([$('nm').value,$('ds').value,$('df').value,$('sh').value,$('wt').value,$('ar').value].join(' '))){ $('cErr').textContent='Tin đăng không được ghi số điện thoại, Zalo, Facebook hay link. Người mua liên hệ qua Chợ Bida.'; return; }
     if(!$('aDirect').checked && !$('aSafe').checked){ $('cErr').textContent='Chọn ít nhất 1 cách bán.'; return; }
     var price=num($('pr').value); if(!price||price<100000){ $('cErr').textContent='Giá chưa đúng.'; return; }
     b.disabled=true; $('cErr').innerHTML='<span class="okmsg">Đang tải ảnh...</span>';

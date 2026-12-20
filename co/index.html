@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261220b"><link rel="stylesheet" href="/assets/home.css?v=20261220b"><link rel="stylesheet" href="/assets/shop.css?v=20261220b">
+<link rel="stylesheet" href="/assets/app.css?v=20261220c"><link rel="stylesheet" href="/assets/home.css?v=20261220c"><link rel="stylesheet" href="/assets/shop.css?v=20261220c">
 </head>
 <body class="home">
 <header class="hd">
@@ -43,6 +43,7 @@
       <div class="specs" id="specs" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0"></div>
       <div class="perks hide" id="check"></div>
       <div id="buy"></div>
+      <div id="seller"></div>
       <div class="desc hide" id="descBox" style="margin-top:18px"><h2>Mô tả của người bán</h2><p id="desc" style="white-space:pre-line"></p></div>
     </div>
   </div>
@@ -52,10 +53,11 @@
   <div><a href="/?tinh-trang=moi#shop">Hàng mới chính hãng</a><a href="/?tinh-trang=cu#shop">Hàng cũ qua Chợ Bida</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a></div>
 </div></footer>
 
-<script src="/assets/config.js?v=20261220b"></script>
-<script src="/assets/supabase.js?v=20261220b"></script>
-<script src="/assets/common.js?v=20261220b"></script>
-<script src="/assets/flow.js?v=20261220b"></script>
+<script src="/assets/config.js?v=20261220c"></script>
+<script src="/assets/supabase.js?v=20261220c"></script>
+<script src="/assets/common.js?v=20261220c"></script>
+<script src="/assets/flow.js?v=20261220c"></script>
+<script src="/assets/rate.js?v=20261220c"></script>
 <script>
 (function(){
   var code=(new URLSearchParams(location.search).get('ma')||'').toUpperCase();
@@ -82,6 +84,7 @@
     else if(!c.is_new){ $('check').classList.remove('hide'); $('check').innerHTML='<div><b>Chưa kiểm tra</b> · Khi bạn mua qua Chợ Bida, cơ được kiểm tra (tại Điểm Huế hoặc qua video call) trước khi giao. Không đạt thì hoàn 100%.</div>'; }
     else if(c.verified){ $('check').classList.remove('hide'); $('check').innerHTML='<div><b>Đã test cơ</b> · '+CB.esc(c.check_note||'Chợ Bida đã kiểm tra độ thẳng, tip, ren và hàng thật.')+'</div>'; }
     if(c.description){ $('descBox').classList.remove('hide'); $('desc').textContent=c.description; }
+    if(!c.is_new && c.seller_alias) RATE.rep(c.seller_alias).then(function(r){ $('seller').innerHTML=RATE.repBox(r); });
     var b=$('buy');
     if(c.status!=='live'){ b.innerHTML='<p class="card2">'+(c.status==='sold'?'Món này đã bán. ':'Món này đang có người giữ. ')+'<a href="/">Xem món khác</a></p>'; return; }
     if(c.is_new){

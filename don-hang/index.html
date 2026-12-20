@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261220b"><link rel="stylesheet" href="/assets/home.css?v=20261220b"><link rel="stylesheet" href="/assets/shop.css?v=20261220b">
+<link rel="stylesheet" href="/assets/app.css?v=20261220c"><link rel="stylesheet" href="/assets/home.css?v=20261220c"><link rel="stylesheet" href="/assets/shop.css?v=20261220c">
 <meta name="robots" content="noindex">
 </head>
 <body class="home">
@@ -42,10 +42,11 @@
   <div><a href="/?tinh-trang=moi#shop">Hàng mới chính hãng</a><a href="/?tinh-trang=cu#shop">Hàng cũ qua Chợ Bida</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a></div>
 </div></footer>
 
-<script src="/assets/config.js?v=20261220b"></script>
-<script src="/assets/supabase.js?v=20261220b"></script>
-<script src="/assets/common.js?v=20261220b"></script>
-<script src="/assets/flow.js?v=20261220b"></script>
+<script src="/assets/config.js?v=20261220c"></script>
+<script src="/assets/supabase.js?v=20261220c"></script>
+<script src="/assets/common.js?v=20261220c"></script>
+<script src="/assets/flow.js?v=20261220c"></script>
+<script src="/assets/rate.js?v=20261220c"></script>
 <script>
 (function(){ var $=function(i){return document.getElementById(i);}, U=new URLSearchParams(location.search);
   var KIND={'new':'Hàng mới',used:'Hàng cũ qua Chợ Bida',test:'Đặt test cơ'};
@@ -68,8 +69,11 @@
     if(o.kind==='used' && (o.status==='shipping'||(o.status==='delivered'&&!o.buyer_ok_at)))
       h+='<div class="card2" style="margin-top:14px"><b>Bạn đã nhận hàng?</b><p class="pmeta">Bạn có '+(CB.C.holdDays||3)+' ngày để kiểm tra. Chợ Bida chỉ chuyển tiền cho người bán khi bạn hài lòng.</p><div class="buy"><button class="btn" id="ok">Đã nhận, hài lòng</button><button class="btn line" id="no">Khiếu nại</button></div><div id="cBox" class="hide"><label for="cTxt">Bạn gặp vấn đề gì với món hàng?</label><textarea id="cTxt" rows="3" maxlength="800" placeholder="Ví dụ: ngọn cong hơn trong video, ren bị rơ"></textarea><button class="btn line" style="margin-top:8px" id="cSend">Gửi khiếu nại</button></div></div>';
     if(o.status==='disputed') h+='<div class="card2" style="margin-top:14px"><b>Chợ Bida đang xử lý khiếu nại</b><p class="pmeta">'+CB.esc(o.dispute_note||'')+'</p><p class="pmeta">Tiền của bạn vẫn nằm ở Chợ Bida trong lúc xử lý.</p></div>';
+    if(o.kind==='used' && o.has_seller && (o.buyer_ok_at||o.status==='done'))
+      h+='<div class="card2" style="margin-top:14px" id="rateBox">'+(o.reviewed?'<b>Cảm ơn bạn đã đánh giá người bán.</b><p class="pmeta">Đánh giá hiện trên trang người bán, tên và số điện thoại của bạn được ẩn (chỉ hiện mã khách).</p>':RATE.form(RATE.TAGS_SELLER,'Đánh giá người bán')+'<p class="pmeta">Người bán chỉ thấy mã khách của bạn, không thấy tên hay số điện thoại.</p>')+'</div>';
     h+='<div class="card2" style="margin-top:14px"><h3 style="margin:0">Tiến trình</h3>'+FLOW.steps(o.kind,o.status)+'</div>';
     $('out').innerHTML=h;
+    if($('rateBox')&&!o.reviewed) RATE.bind($('rateBox'),async function(s,tg,c){ var r=await CB.sb.rpc('rate_seller',{p_code:$('fc').value,p_phone:$('fp').value,p_stars:s,p_tags:tg,p_comment:c||null}); if(r.error) throw r.error; load(); });
     if($('ok')) $('ok').onclick=function(){ answer(true); };
     if($('no')) $('no').onclick=function(){ $('cBox').classList.remove('hide'); $('cTxt').focus(); };
     if($('cSend')) $('cSend').onclick=function(){ var why=$('cTxt').value.trim(); if(!why){ $('cTxt').focus(); return; } answer(false,why); };

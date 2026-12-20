@@ -1,0 +1,187 @@
+-- Cập nhật 6: đánh giá người bán, người mua; tên ẩn danh; chặn số điện thoại trong tin đăng
+-- Chạy 1 lần trong Supabase → SQL Editor. Chạy lại cũng không sao.
+
+-- 1) Chuỗi bí mật để mã hóa số điện thoại người mua (không ai đọc được, kể cả khách)
+create table if not exists public.app_secret (k text primary key, v text not null);
+alter table public.app_secret enable row level security;   -- không có policy nào: chỉ hàm hệ thống đọc được
+insert into public.app_secret (k, v) values ('salt', md5(random()::text || clock_timestamp()::text) || md5(random()::text))
+  on conflict (k) do nothing;
+
+-- Mã người mua: K-XXXXX, suy ra từ số điện thoại + chuỗi bí mật, không đảo ngược được
+create or replace function public.buyer_key(p_phone text) returns text
+language sql stable security definer set search_path = public as $$
+  select 'K-' || upper(substr(md5((select v from public.app_secret where k = 'salt')
+         || regexp_replace(coalesce(p_phone, ''), '\D', '', 'g')), 1, 5));
+$$;
+revoke all on function public.buyer_key(text) from public, anon, authenticated;
+
+-- Mã người bán: CB-XXXXX, hiện công khai thay cho tên thật
+alter table public.profiles add column if not exists alias text
+  generated always as ('CB-' || upper(substr(md5(user_id::text), 1, 5))) stored;
+
+-- 2) Đơn hàng biết người bán và mã người mua (để chấm điểm hai chiều)
+alter table public.orders add column if not exists seller_id uuid;
+alter table public.orders add column if not exists buyer_key text;
+
+create or replace function public.orders_fill() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.buyer_key := public.buyer_key(new.phone);
+  if new.kind = 'used' and new.seller_id is null then
+    select seller_id into new.seller_id from public.cues where code = new.items->0->>'code';
+  end if;
+  return new;
+end $$;
+drop trigger if exists orders_fill on public.orders;
+create trigger orders_fill before insert or update of phone on public.orders
+  for each row execute function public.orders_fill();
+update public.orders set phone = phone where buyer_key is null;   -- điền cho đơn cũ
+
+-- 3) Bảng đánh giá: b2s = người mua chấm người bán, s2b = người bán chấm người mua
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders(id) on delete cascade,
+  dir text not null check (dir in ('b2s', 's2b')),
+  seller_id uuid,
+  buyer_key text,
+  cue_name text,
+  stars int not null check (stars between 1 and 5),
+  tags text[] not null default '{}',
+  comment text check (char_length(comment) <= 300),
+  hidden boolean not null default false,          -- Chợ Bida ẩn đánh giá vi phạm (chửi bới, lộ thông tin)
+  created_at timestamptz not null default now(),
+  unique (order_id, dir)
+);
+create index if not exists reviews_seller_idx on public.reviews (seller_id, dir);
+create index if not exists reviews_buyer_idx on public.reviews (buyer_key, dir);
+alter table public.reviews enable row level security;
+drop policy if exists reviews_staff on public.reviews;
+create policy reviews_staff on public.reviews for all to authenticated using (public.is_staff()) with check (public.is_staff());
+
+-- Che số điện thoại, link Zalo/Facebook trong lời nhận xét
+create or replace function public.mask_contact(t text) returns text
+language sql immutable as $$
+  select regexp_replace(regexp_replace(coalesce(t, ''),
+         '(\+?84|0)[\s.\-]*([0-9][\s.\-]*){8,10}', '***', 'g'),
+         '(https?://\S+|zalo\.me\S*|fb\.com\S*|facebook\.com\S*)', '***', 'gi');
+$$;
+
+-- Người mua chấm người bán (bằng mã đơn + số điện thoại, sau khi đã bấm hài lòng)
+create or replace function public.rate_seller(p_code text, p_phone text, p_stars int, p_tags text[] default '{}', p_comment text default null)
+returns text language plpgsql security definer set search_path = public as $$
+declare o record;
+begin
+  select * into o from public.orders where code = upper(trim(p_code))
+    and regexp_replace(phone, '\D', '', 'g') = regexp_replace(p_phone, '\D', '', 'g');
+  if not found then raise exception 'Không tìm thấy đơn'; end if;
+  if o.kind <> 'used' or o.seller_id is null then raise exception 'Đơn này không có người bán để đánh giá'; end if;
+  if o.buyer_ok_at is null and o.status <> 'done' then raise exception 'Bạn nhận hàng xong mới đánh giá được'; end if;
+  if p_stars not between 1 and 5 then raise exception 'Chọn từ 1 đến 5 sao'; end if;
+  insert into public.reviews (order_id, dir, seller_id, buyer_key, cue_name, stars, tags, comment)
+  values (o.id, 'b2s', o.seller_id, o.buyer_key, o.items->0->>'name', p_stars, coalesce(p_tags[1:6], '{}'),
+          nullif(left(public.mask_contact(p_comment), 300), ''))
+  on conflict (order_id, dir) do nothing;
+  if not found then raise exception 'Bạn đã đánh giá đơn này rồi'; end if;
+  return 'ok';
+end $$;
+revoke all on function public.rate_seller(text, text, int, text[], text) from public;
+grant execute on function public.rate_seller(text, text, int, text[], text) to anon, authenticated;
+
+-- Người bán chấm người mua (đăng nhập, chỉ đơn của mình, khi đã giao)
+create or replace function public.rate_buyer(p_code text, p_stars int, p_tags text[] default '{}', p_comment text default null)
+returns text language plpgsql security definer set search_path = public as $$
+declare o record;
+begin
+  select * into o from public.orders where code = upper(trim(p_code)) and seller_id = auth.uid();
+  if not found then raise exception 'Không tìm thấy đơn của bạn'; end if;
+  if o.status not in ('delivered', 'done', 'cancelled', 'refunded') then raise exception 'Đơn chưa xong, chưa đánh giá được'; end if;
+  if p_stars not between 1 and 5 then raise exception 'Chọn từ 1 đến 5 sao'; end if;
+  insert into public.reviews (order_id, dir, seller_id, buyer_key, cue_name, stars, tags, comment)
+  values (o.id, 's2b', o.seller_id, o.buyer_key, o.items->0->>'name', p_stars, coalesce(p_tags[1:6], '{}'),
+          nullif(left(public.mask_contact(p_comment), 300), ''))
+  on conflict (order_id, dir) do nothing;
+  if not found then raise exception 'Bạn đã đánh giá đơn này rồi'; end if;
+  return 'ok';
+end $$;
+revoke all on function public.rate_buyer(text, int, text[], text) from public;
+grant execute on function public.rate_buyer(text, int, text[], text) to authenticated;
+
+-- Người bán xem đơn của mình: chỉ thấy mã người mua, không thấy tên, số điện thoại, địa chỉ
+create or replace function public.seller_orders() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'code', o.code, 'name', o.items->0->>'name', 'price', o.subtotal, 'status', o.status,
+           'buyer', o.buyer_key, 'created_at', o.created_at, 'payout_at', o.payout_at,
+           'payout_amount', o.payout_amount,
+           'rated', exists (select 1 from public.reviews r where r.order_id = o.id and r.dir = 's2b'),
+           'got', (select jsonb_build_object('stars', r.stars, 'tags', r.tags, 'comment', r.comment)
+                   from public.reviews r where r.order_id = o.id and r.dir = 'b2s' and not r.hidden))
+         order by o.created_at desc), '[]'::jsonb)
+  from public.orders o where o.seller_id = auth.uid() and auth.uid() is not null;
+$$;
+revoke all on function public.seller_orders() from public;
+grant execute on function public.seller_orders() to authenticated;
+
+-- Uy tín công khai của một người bán (theo mã CB-XXXXX)
+create or replace function public.seller_rep(p_alias text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'alias', p.alias,
+    'since', p.created_at,
+    'blocked', p.blocked,
+    'sold', (select count(*) from public.cues c where c.seller_id = p.user_id and c.status = 'sold'),
+    'live', (select count(*) from public.cues c where c.seller_id = p.user_id and c.status = 'live'),
+    'n', (select count(*) from public.reviews r where r.seller_id = p.user_id and r.dir = 'b2s' and not r.hidden),
+    'avg', (select round(avg(stars)::numeric, 1) from public.reviews r where r.seller_id = p.user_id and r.dir = 'b2s' and not r.hidden),
+    'reviews', coalesce((select jsonb_agg(x) from (
+        select r.stars, r.tags, r.comment, r.buyer_key as buyer, r.cue_name as item, r.created_at
+        from public.reviews r where r.seller_id = p.user_id and r.dir = 'b2s' and not r.hidden
+        order by r.created_at desc limit 20) x), '[]'::jsonb))
+  from public.profiles p where p.alias = upper(trim(p_alias));
+$$;
+revoke all on function public.seller_rep(text) from public;
+grant execute on function public.seller_rep(text) to anon, authenticated;
+
+-- 4) Tra cứu đơn: thêm cờ đã đánh giá
+create or replace function public.track_order(p_code text, p_phone text) returns jsonb
+language sql security definer set search_path = public stable as $$
+  select jsonb_build_object('code', code, 'kind', kind, 'items', items, 'subtotal', subtotal, 'test_fee', test_fee,
+         'ship_fee', ship_fee, 'total', total, 'deposit', deposit, 'delivery', delivery, 'pay', pay, 'status', status,
+         'inspect_url', inspect_url, 'paid_amount', paid_amount, 'buyer_ok_at', buyer_ok_at, 'dispute_note', dispute_note,
+         'test_when', test_when, 'created_at', created_at,
+         'has_seller', seller_id is not null,
+         'reviewed', exists (select 1 from public.reviews r where r.order_id = o.id and r.dir = 'b2s'))
+  from public.orders o
+  where code = upper(trim(p_code))
+    and regexp_replace(phone, '\D', '', 'g') = regexp_replace(p_phone, '\D', '', 'g')
+  limit 1;
+$$;
+revoke all on function public.track_order(text, text) from public;
+grant execute on function public.track_order(text, text) to anon, authenticated;
+
+-- 5) Xem công khai: thêm mã người bán (CB-XXXXX), vẫn không có tên, số điện thoại
+drop view if exists public.cues_public;
+create view public.cues_public with (security_invoker = false) as
+  select c.id, c.code, c.name, c.kind, c.brand, c.shaft, c.weight, c.condition, c.description, c.price, c.area, c.province,
+         c.lat, c.lng, c.photos, c.video_url, c.verified, c.check_note, c.allow_direct, c.allow_safe, c.status,
+         c.sold_price, c.sold_at, c.created_at, c.is_new, c.tip_mm, c.joint, c.bought_year, c.defects, c.point,
+         p.alias as seller_alias
+  from public.cues c left join public.profiles p on p.user_id = c.seller_id
+  where c.status in ('live', 'reserved', 'sold');
+grant select on public.cues_public to anon, authenticated;
+
+-- 6) Người bán không được ghi số điện thoại, Zalo, Facebook trong tin (Chợ Bida đứng giữa)
+create or replace function public.cues_no_contact() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare t text;
+begin
+  if public.is_staff() then return new; end if;
+  t := concat_ws(' ', new.name, new.description, new.defects, new.shaft, new.weight, new.area);
+  if t ~ '(\+?84|0)[\s.\-]*([0-9][\s.\-]*){8,10}' or t ~* '(zalo|facebook\.com|fb\.com|m\.me/|https?://)' then
+    raise exception 'Tin đăng không được ghi số điện thoại, Zalo, Facebook hay link. Người mua liên hệ qua Chợ Bida.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists cues_no_contact on public.cues;
+create trigger cues_no_contact before insert or update on public.cues
+  for each row execute function public.cues_no_contact();
