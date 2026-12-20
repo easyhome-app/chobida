@@ -36,7 +36,7 @@
   <div class="co-grid" style="margin-top:20px">
     <div>
       <div class="card2"><h2 style="margin:0 0 6px;font-size:19px">Điểm Chợ Bida Huế</h2>
-        <p class="pmeta" id="hueAddr">Còi Billiards · địa chỉ đang cập nhật. Nhắn Zalo để hẹn giờ mang cơ đến.</p>
+        <p class="pmeta" id="hueAddr" style="font-size:15px;color:#2A302D">Còi Billiards<br><b>08 Tôn Thất Dương Kỵ, Huế</b><br>Mở cửa 9:00 đến 21:00 hằng ngày<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=08+T%C3%B4n+Th%E1%BA%A5t+D%C6%B0%C6%A1ng+K%E1%BB%B5%2C+Hu%E1%BA%BF">Xem bản đồ</a></p>
         <p><a class="btn" id="zl" href="#">Hẹn mang cơ đến điểm</a></p></div>
       <div class="card2" style="margin-top:16px"><h2 style="margin:0 0 8px;font-size:18px">Điểm làm gì?</h2>
         <ol class="steps">
@@ -62,7 +62,7 @@
   </div>
 </main>
 <footer class="ft2"><div class="wrap ft2-in">
-  <div><b>Chợ Bida</b><span>Chợ cơ bida miền Trung · chobida.vn</span></div>
+  <div><b>Chợ Bida</b><span>Chợ cơ bida miền Trung · chobida.vn<br>Điểm Huế: 08 Tôn Thất Dương Kỵ · 9:00–21:00</span></div>
   <div><a href="/?tinh-trang=moi#shop">Hàng mới chính hãng</a><a href="/?tinh-trang=cu#shop">Hàng cũ qua Chợ Bida</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a></div>
 </div></footer>
 
@@ -72,7 +72,7 @@
 <script src="/assets/flow.js"></script>
 <script>
 (function(){ var $=function(i){return document.getElementById(i);}; $('zl').href=CB.zaloLink();
-  if(CB.live) CB.sb.from('points').select('*').eq('code','HUE').maybeSingle().then(function(r){ var p=r.data; if(p&&p.address) $('hueAddr').innerHTML=CB.esc(p.name)+'<br>'+CB.esc(p.address)+(p.open_hours?'<br>Mở cửa: '+CB.esc(p.open_hours):'')+(p.map_url?'<br><a target="_blank" rel="noopener" href="'+CB.esc(p.map_url)+'">Xem bản đồ</a>':''); });
+  if(false) CB.sb.from('points').select('*').eq('code','HUE').maybeSingle().then(function(r){ var p=r.data; if(p&&p.address) $('hueAddr').innerHTML=CB.esc(p.name)+'<br>'+CB.esc(p.address)+(p.open_hours?'<br>Mở cửa: '+CB.esc(p.open_hours):'')+(p.map_url?'<br><a target="_blank" rel="noopener" href="'+CB.esc(p.map_url)+'">Xem bản đồ</a>':''); });
   $('f').onsubmit=async function(e){ e.preventDefault(); var b=$('send'); b.disabled=true;
     var row={shop:$('fs').value.trim(),name:$('fn').value.trim(),phone:$('fp').value.trim(),province:$('fv').value.trim(),address:$('fa').value.trim()||null,note:$('fo').value.trim()||null,can_repair:$('fr').checked};
     try{ if(CB.live){ var r=await CB.sb.from('point_apply').insert(row);

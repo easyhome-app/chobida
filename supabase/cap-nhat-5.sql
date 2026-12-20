@@ -26,8 +26,8 @@ create policy points_read on public.points for select to anon, authenticated usi
 drop policy if exists points_staff on public.points;
 create policy points_staff on public.points for all to authenticated using (public.is_staff()) with check (public.is_staff());
 insert into public.points (code, name, province, address, open_hours)
-  values ('HUE', 'Điểm Chợ Bida Huế (Còi Billiards)', 'Huế', null, null)
-  on conflict (code) do nothing;
+  values ('HUE', 'Điểm Chợ Bida Huế (Còi Billiards)', 'Huế', '08 Tôn Thất Dương Kỵ, Huế', '9:00 đến 21:00 hằng ngày')
+  on conflict (code) do update set address = excluded.address, open_hours = excluded.open_hours;
 
 -- Đăng ký mở Điểm Chợ Bida ở tỉnh khác
 create table if not exists public.point_apply (
