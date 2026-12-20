@@ -41,11 +41,11 @@
       <p class="lead">Cơ chính hãng mới tinh và cơ pass lại đã được CTV Chợ Bida test. Bạn trả tiền vào Chợ Bida, nhận cơ ưng ý rồi người bán mới nhận tiền.</p>
       <div class="hero-btns">
         <a class="btn amber" href="#shop" data-go="moi">Xem cơ mới</a>
-        <a class="btn ghost" href="#shop" data-go="cu">Xem cơ cũ</a>
+        <a class="btn ghost" href="#shop" data-go="cu">Chợ cơ lướt</a>
       </div>
       <div class="hero-tiles">
       <a class="tile t-new" href="#shop" data-go="moi"><span class="t-num" id="nNew">0</span><span class="t-lbl">cây cơ mới chính hãng</span><span class="t-sub" id="nBrands">19 hãng</span></a>
-      <a class="tile t-used" id="tUsed" href="/dang-ban/"><span class="t-num" id="nUsed">+</span><span class="t-lbl" id="lUsed">Bạn có cơ cũ cần bán?</span><span class="t-sub" id="sUsed">Đăng bán miễn phí, Chợ Bida duyệt trong ngày</span></a>
+      <a class="tile t-used" id="tUsed" href="/dang-ban/"><span class="t-num" id="nUsed">+</span><span class="t-lbl" id="lUsed">Bạn có cơ lướt cần bán?</span><span class="t-sub" id="sUsed">Đăng bán miễn phí, Chợ Bida duyệt trong ngày</span></a>
       </div>
     </div>
     <div class="hero-art" aria-hidden="false">
@@ -138,7 +138,7 @@
   function holdOf(c){ return c.is_new?'new':(c.point?'point':'seller'); }
   var PRICES=[['all','Mọi tầm giá'],['0-5','Dưới 5 triệu'],['5-10','5 đến 10 triệu'],['10-20','10 đến 20 triệu'],['20-30','20 đến 30 triệu'],['30-999','Trên 30 triệu'],['lh','Liên hệ báo giá']];
   var KINDS=[['all','Tất cả loại'],['lo','Cơ lỗ'],['pha','Phá, nhảy'],['carom','Carom'],['ngon','Ngọn rời'],['chuoi','Chuôi rời'],['pk_lo','Lơ (phấn)'],['pk_tip','Tip, đầu cơ'],['pk_bao','Bao, hộp cơ'],['pk_gang','Găng tay'],['pk_noi','Nối cơ'],['khac','Phụ kiện khác']];
-  var CONDS=[['all','Tất cả'],['moi','Hàng mới'],['cu','Hàng cũ (pass lại)']];
+  var CONDS=[['all','Tất cả'],['moi','Hàng mới'],['cu','Cơ lướt (pass lại)']];
   ['zalo3'].forEach(function(id){ $(id).href=CB.zaloLink(); });
 
   // Tên viết hoa toàn bộ thì đổi sang dạng dễ đọc, giữ nguyên mã mẫu như P3, BK, REVO
@@ -202,13 +202,13 @@
     else if(st.sort==='desc') list.sort(function(a,b){return (b.price||0)-(a.price||0);});
     else if(st.sort==='near') list.sort(function(a,b){return (a._d==null?1e9:a._d)-(b._d==null?1e9:b._d);});
     list.sort(function(a,b){return (a.status==='sold')-(b.status==='sold');});
-    var t=st.brand!=='all'?st.brand:st.cond==='moi'?'Hàng mới chính hãng':st.cond==='cu'?'Hàng cũ qua Chợ Bida':'Tất cả sản phẩm';
+    var t=st.brand!=='all'?st.brand:st.cond==='moi'?'Hàng mới chính hãng':st.cond==='cu'?'Chợ cơ lướt':'Tất cả sản phẩm';
     if(st.kind!=='all') t+=' · '+KINDS.filter(function(x){return x[0]===st.kind;})[0][1];
     $('rTitle').textContent=t; $('rCount').textContent=list.length+' sản phẩm';
     $('note').textContent=!CB.live?'Đang hiện dữ liệu mẫu.':'';
     if(!list.length){
       $('grid').innerHTML = st.cond==='cu' && !all.some(function(c){return !c.is_new;}) ?
-        '<div class="empty"><b>Chợ Bida đang nhận những cây cơ cũ đầu tiên</b><p>Bạn có cơ muốn bán? Tạo tài khoản và đăng tin, Chợ Bida duyệt rồi đăng lên chợ.</p><a class="btn amber" href="'+CB.zaloLink()+'">Ký gửi qua Zalo</a></div>' :
+        '<div class="empty"><b>Chợ cơ lướt đang nhận những cây đầu tiên</b><p>Bạn có cơ muốn bán? Tạo tài khoản và đăng tin, Chợ Bida duyệt rồi đăng lên chợ.</p><a class="btn amber" href="/dang-ban/">Đăng bán cơ lướt</a></div>' :
         '<div class="empty"><b>Không có cây cơ nào khớp</b><p>Thử bỏ bớt bộ lọc hoặc tìm từ khóa ngắn hơn.</p></div>';
       $('more').classList.add('hide'); drawFilters(); return;
     }
@@ -244,7 +244,7 @@
   if(U.get('loai')) st.kind=U.get('loai');
   CB.listCues().then(function(d){ all=d;
     $('nNew').textContent=d.filter(function(c){return c.is_new;}).length; var nu=d.filter(function(c){return !c.is_new;}).length;
-    if(nu){ $('nUsed').textContent=nu; $('lUsed').textContent='cây cơ cũ đang bán'; $('sUsed').textContent='Huế · Đà Nẵng · miền Trung'; $('tUsed').href='#shop'; $('tUsed').dataset.go='cu'; }
+    if(nu){ $('nUsed').textContent=nu; $('lUsed').textContent='cây cơ lướt đang bán'; $('sUsed').textContent='Huế · Đà Nẵng · miền Trung'; $('tUsed').href='#shop'; $('tUsed').dataset.go='cu'; }
     drawBrands(); draw(); if(U.toString()) $('shop').scrollIntoView(); }).catch(function(){ $('note').textContent='Không tải được danh sách cơ, thử lại sau.'; });
 })();
 </script>
