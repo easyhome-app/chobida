@@ -66,12 +66,13 @@
     if(d) h+='<div class="card2 ok-box" style="margin-top:14px"><b>Thanh toán '+CB.vnd(d.amt)+'</b><p class="pmeta">'+d.txt+'</p><img src="'+CB.qr(d.amt,d.memo)+'" alt="Mã VietQR" style="width:240px;margin:auto"><p class="pmeta">'+CB.esc(CB.C.bank.name)+' · '+CB.esc(CB.C.bank.account)+' · '+CB.esc(CB.C.bank.holder)+'<br>Nội dung: <b>'+CB.esc(d.memo)+'</b></p></div>';
     if(o.inspect_url) h+='<div class="card2" style="margin-top:14px"><b>Video và phiếu test</b><p><a class="btn line" target="_blank" rel="noopener" href="'+CB.esc(o.inspect_url)+'">Xem kết quả test</a></p></div>';
     if(o.kind==='used' && (o.status==='shipping'||(o.status==='delivered'&&!o.buyer_ok_at)))
-      h+='<div class="card2" style="margin-top:14px"><b>Bạn đã nhận hàng?</b><p class="pmeta">Bạn có '+(CB.C.holdDays||3)+' ngày để kiểm tra. Chợ Bida chỉ chuyển tiền cho người bán khi bạn hài lòng.</p><div class="buy"><button class="btn" id="ok">Đã nhận, hài lòng</button><button class="btn line" id="no">Khiếu nại</button></div></div>';
+      h+='<div class="card2" style="margin-top:14px"><b>Bạn đã nhận hàng?</b><p class="pmeta">Bạn có '+(CB.C.holdDays||3)+' ngày để kiểm tra. Chợ Bida chỉ chuyển tiền cho người bán khi bạn hài lòng.</p><div class="buy"><button class="btn" id="ok">Đã nhận, hài lòng</button><button class="btn line" id="no">Khiếu nại</button></div><div id="cBox" class="hide"><label for="cTxt">Bạn gặp vấn đề gì với món hàng?</label><textarea id="cTxt" rows="3" maxlength="800" placeholder="Ví dụ: ngọn cong hơn trong video, ren bị rơ"></textarea><button class="btn line" style="margin-top:8px" id="cSend">Gửi khiếu nại</button></div></div>';
     if(o.status==='disputed') h+='<div class="card2" style="margin-top:14px"><b>Chợ Bida đang xử lý khiếu nại</b><p class="pmeta">'+CB.esc(o.dispute_note||'')+'</p><p class="pmeta">Tiền của bạn vẫn nằm ở Chợ Bida trong lúc xử lý.</p></div>';
     h+='<div class="card2" style="margin-top:14px"><h3 style="margin:0">Tiến trình</h3>'+FLOW.steps(o.kind,o.status)+'</div>';
     $('out').innerHTML=h;
     if($('ok')) $('ok').onclick=function(){ answer(true); };
-    if($('no')) $('no').onclick=function(){ var why=prompt('Bạn gặp vấn đề gì với món hàng?'); if(why) answer(false,why); };
+    if($('no')) $('no').onclick=function(){ $('cBox').classList.remove('hide'); $('cTxt').focus(); };
+    if($('cSend')) $('cSend').onclick=function(){ var why=$('cTxt').value.trim(); if(!why){ $('cTxt').focus(); return; } answer(false,why); };
   }
   async function answer(ok,why){ try{ var r=await CB.sb.rpc('buyer_answer',{p_code:$('fc').value,p_phone:$('fp').value,p_ok:ok,p_note:why||null}); if(r.error) throw r.error; load(); }catch(e){ alert(e.message||'Chưa gửi được'); } }
   async function load(){ $('out').innerHTML='<p class="note">Đang tìm...</p>';
