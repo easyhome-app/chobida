@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đăng bán cơ | Chợ Bida</title>
+<meta name="description" content="Đăng bán cơ bida cũ trên Chợ Bida: tạo tài khoản, gửi tin, Chợ Bida duyệt rồi đăng. Số điện thoại người bán luôn được giữ kín.">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/home.css">
+<style>
+.sell{max-width:760px!important;padding-top:28px!important;padding-bottom:40px!important}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 22px}
+.steps div{background:#fff;border:1px solid #E5E1D6;border-radius:16px;padding:14px}
+.steps b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0E4D3A;color:#fff;font-size:13px;margin-bottom:8px}
+.steps span{font-size:13px;color:#5B635F;display:block}.steps strong{font-size:14px}
+.card2{background:#fff;border:1px solid #E5E1D6;border-radius:20px;padding:22px}
+.tabs2{display:flex;background:#EFECE4;border-radius:12px;padding:4px;margin-bottom:6px}
+.tabs2 button{flex:1;border:0;background:none;font:inherit;font-weight:700;padding:10px;border-radius:9px;cursor:pointer;color:#1B1F1D}
+.tabs2 button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:#B42318;font-size:14px;min-height:20px;margin:8px 0 0}
+.okmsg{color:#0E4D3A;font-size:14px}
+.pv{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:8px}
+.pv img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:10px 0}.chk input{width:20px;height:20px;flex:none;margin-top:2px}
+.mine{display:grid;gap:10px;margin-top:10px}
+.mrow{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid #E5E1D6;border-radius:14px;padding:10px}
+.mrow img,.mrow .ni{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#EEF3F0}
+.st{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.st.pending{background:#FFF4DE;color:#8A5300}.st.live{background:#E3F1EA;color:#0E4D3A}.st.rejected{background:#FDE7E5;color:#B42318}.st.sold,.st.hidden,.st.reserved{background:#ECECEC;color:#444}
+.hint{font-size:13px;color:#6B7570;margin:4px 0 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+@media(max-width:640px){.steps{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.card2{padding:16px}}
+</style>
+</head>
+<body class="home">
+<header class="hd"><div class="wrap hd-in">
+  <a class="logo" href="/"><img src="/assets/logo-toi.svg" alt="Chợ Bida"></a>
+  <nav class="hd-nav"><a href="/">Về chợ</a><a class="hd-cta hide" id="out" href="#">Đăng xuất</a></nav>
+</div></header>
+
+<main class="wrap sell">
+  <h1 style="margin:0;font-size:30px;letter-spacing:-.02em">Bạn có cơ cần bán?</h1>
+  <p class="hint" style="font-size:15px">Đăng tin miễn phí. Chợ Bida duyệt từng tin để chợ chỉ có hàng thật, mô tả đúng.</p>
+  <div class="steps">
+    <div><b>1</b><strong>Tạo tài khoản</strong><span>Email và mật khẩu</span></div>
+    <div><b>2</b><strong>Gửi tin</strong><span>Ảnh, giá, tình trạng</span></div>
+    <div><b>3</b><strong>Chợ Bida duyệt</strong><span>Thường trong ngày</span></div>
+    <div><b>4</b><strong>Lên chợ</strong><span>Người mua liên hệ qua Chợ Bida</span></div>
+  </div>
+
+  <p class="card2 hide" id="nolive">Trang đăng tin đang bảo trì, bạn quay lại sau nhé.</p>
+
+  <!-- Đăng nhập / đăng ký -->
+  <section class="card2 hide" id="vAuth">
+    <div class="tabs2"><button class="on" data-t="in">Đăng nhập</button><button data-t="up">Tạo tài khoản</button></div>
+    <form id="fAuth">
+      <div class="hide" id="upOnly">
+        <div class="two"><div><label for="aName">Họ tên</label><input id="aName" maxlength="80" autocomplete="name"></div>
+        <div><label for="aPhone">Số điện thoại (Zalo)</label><input id="aPhone" inputmode="tel" autocomplete="tel"></div></div>
+      </div>
+      <label for="aEmail">Email</label><input id="aEmail" type="email" required autocomplete="email">
+      <label for="aPw">Mật khẩu</label><input id="aPw" type="password" required minlength="8" autocomplete="current-password">
+      <p class="hint hide" id="pwHint">Ít nhất 8 ký tự.</p>
+      <button class="btn" style="width:100%;margin-top:14px" id="aBtn">Đăng nhập</button>
+      <p class="err" id="aErr"></p>
+    </form>
+  </section>
+
+  <!-- Hoàn tất hồ sơ -->
+  <section class="card2 hide" id="vProfile">
+    <h2 style="margin:0 0 4px;font-size:20px">Thông tin người bán</h2>
+    <p class="hint">Chỉ Chợ Bida xem được. Người mua không thấy số điện thoại của bạn.</p>
+    <form id="fProf">
+      <div class="two"><div><label for="pName">Họ tên</label><input id="pName" required maxlength="80"></div>
+      <div><label for="pPhone">Số điện thoại (Zalo)</label><input id="pPhone" required inputmode="tel" pattern="[0-9 +.]{9,15}"></div></div>
+      <label for="pProv">Tỉnh, thành</label><input id="pProv" placeholder="Huế" list="provs">
+      <button class="btn" style="width:100%;margin-top:14px">Lưu và tiếp tục</button>
+      <p class="err" id="pErr"></p>
+    </form>
+  </section>
+
+  <!-- Khu người bán -->
+  <section class="hide" id="vSeller">
+    <div class="bar"><div><b id="hello"></b><div class="hint">Tin của bạn</div></div><button class="btn amber" id="newBtn">+ Đăng tin mới</button></div>
+    <div class="mine" id="mine"></div>
+
+    <form class="card2 hide" id="fCue" style="margin-top:14px">
+      <h2 style="margin:0;font-size:20px" id="fTitle">Đăng tin mới</h2>
+      <label for="ph">Ảnh cơ (3 đến 8 ảnh)</label>
+      <input id="ph" type="file" accept="image/*" multiple>
+      <p class="hint">Nên chụp: cả cây, đầu tip, khớp ren, logo hãng, chỗ trầy xước (nếu có). Chụp nơi đủ sáng, nền trơn.</p>
+      <div class="pv" id="pv"></div>
+      <div class="two">
+        <div><label for="br">Hãng</label><input id="br" list="brl" required placeholder="Predator, Mezz, Fury..."><datalist id="brl"></datalist></div>
+        <div><label for="kd">Loại</label><select id="kd"><option value="lo">Cơ lỗ</option><option value="carom">Cơ carom</option><option value="pha">Cơ phá, nhảy</option><option value="ngon">Ngọn rời</option><option value="chuoi">Chuôi rời</option><option value="khac">Khác</option></select></div>
+      </div>
+      <label for="nm">Tên mẫu cơ</label><input id="nm" required maxlength="120" placeholder="Ví dụ: Mezz EC7, ngọn WX700">
+      <div class="two">
+        <div><label for="sh">Ngọn</label><input id="sh" maxlength="60" placeholder="Carbon 12,4 mm"></div>
+        <div><label for="wt">Cân nặng</label><input id="wt" maxlength="30" placeholder="19 oz"></div>
+      </div>
+      <label for="cd">Tình trạng</label>
+      <select id="cd"><option>Như mới, ít dùng</option><option>Tốt, có xước nhẹ</option><option>Đã dùng nhiều, còn thẳng</option><option>Cần sửa (tip, ren...)</option></select>
+      <label for="ds">Mô tả thêm</label><textarea id="ds" rows="3" maxlength="800" placeholder="Mua năm nào, đã thay tip chưa, có kèm bao, ngọn phụ..."></textarea>
+      <div class="two">
+        <div><label for="pr">Giá muốn bán (đồng)</label><input id="pr" required inputmode="numeric" placeholder="7.500.000"></div>
+        <div><label for="ar">Khu vực (phường, tỉnh)</label><input id="ar" required maxlength="80" placeholder="Phú Hội, Huế"></div>
+      </div>
+      <button type="button" class="btn alt" style="height:40px;font-size:14px;margin-top:10px" id="geo">Dùng vị trí của tôi (làm tròn khoảng 1 km)</button> <span class="hint" id="geot"></span>
+      <h3 style="margin:18px 0 0;font-size:15px">Người mua được chọn</h3>
+      <label class="chk"><input type="checkbox" id="aDirect" checked><span><b>Hẹn xem trực tiếp</b><br><span class="hint">Chợ Bida gửi thông tin người mua để bạn hẹn gặp. Miễn phí.</span></span></label>
+      <label class="chk"><input type="checkbox" id="aSafe" checked><span><b>Mua qua Chợ Bida</b><br><span class="hint">Chợ Bida kiểm định, giao cơ và giữ tiền giúp. Phí <span id="fee">10</span>% trên giá bán, chỉ thu khi bán được.</span></span></label>
+      <label class="chk"><input type="checkbox" id="agree" required><span>Tôi cam kết cơ là của tôi, ảnh và mô tả đúng sự thật, không phải hàng giả.</span></label>
+      <button class="btn" style="width:100%;margin-top:6px" id="send">Gửi tin để Chợ Bida duyệt</button>
+      <button type="button" class="btn alt" style="width:100%;margin-top:8px" id="cancel">Hủy</button>
+      <p class="err" id="cErr"></p>
+    </form>
+  </section>
+</main>
+<datalist id="provs"><option>Huế</option><option>Đà Nẵng</option><option>Quảng Trị</option><option>Quảng Bình</option><option>Quảng Nam</option><option>Quảng Ngãi</option><option>Hà Tĩnh</option><option>Nghệ An</option><option>Bình Định</option><option>Gia Lai</option><option>Khánh Hòa</option><option>Hà Nội</option><option>TP Hồ Chí Minh</option></datalist>
+
+<script src="/assets/config.js"></script>
+<script src="/assets/supabase.js"></script>
+<script src="/assets/common.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  if(!CB.live){ $('nolive').classList.remove('hide'); return; }
+  var sb=CB.sb, user=null, prof=null, mode='in', files=[], geo=null, editing=null;
+  $('fee').textContent=CB.C.feePercent||10;
+  $('brl').innerHTML=CB.BRANDS.map(function(b){return '<option value="'+b+'">';}).join('');
+  function show(v){ ['vAuth','vProfile','vSeller'].forEach(function(x){ $(x).classList.toggle('hide',x!==v); }); $('out').classList.toggle('hide',v==='vAuth'); }
+  function num(v){ v=String(v||'').replace(/[^0-9]/g,''); return v?parseInt(v,10):null; }
+  function viErr(e){ var m=(e&&e.message)||String(e);
+    if(/Invalid login/i.test(m)) return 'Sai email hoặc mật khẩu.';
+    if(/already registered|already exists/i.test(m)) return 'Email này đã có tài khoản, bạn chọn Đăng nhập.';
+    if(/Password should be/i.test(m)) return 'Mật khẩu cần ít nhất 8 ký tự.';
+    if(/Email not confirmed/i.test(m)) return 'Bạn cần bấm link xác nhận trong email trước.';
+    if(/rate limit/i.test(m)) return 'Thử lại sau ít phút.';
+    return 'Có lỗi: '+m; }
+
+  async function boot(){
+    user=(await sb.auth.getSession()).data.session; user=user&&user.user;
+    if(!user){ show('vAuth'); return; }
+    var r=await sb.from('profiles').select('*').eq('user_id',user.id).maybeSingle(); prof=r.data;
+    if(!prof){ var m=user.user_metadata||{}; $('pName').value=m.full_name||''; $('pPhone').value=m.phone||''; show('vProfile'); return; }
+    if(prof.blocked){ show('vSeller'); $('mine').innerHTML='<p class="card2">Tài khoản đang bị tạm khóa. Liên hệ Chợ Bida để biết thêm.</p>'; $('newBtn').classList.add('hide'); return; }
+    $('hello').textContent='Chào '+prof.full_name; show('vSeller'); loadMine();
+  }
+
+  // Đăng nhập / đăng ký
+  document.querySelectorAll('.tabs2 button').forEach(function(b){ b.onclick=function(){
+    mode=b.dataset.t; document.querySelectorAll('.tabs2 button').forEach(function(x){x.classList.toggle('on',x===b);});
+    $('upOnly').classList.toggle('hide',mode!=='up'); $('pwHint').classList.toggle('hide',mode!=='up');
+    $('aName').required=$('aPhone').required=(mode==='up'); $('aBtn').textContent=mode==='up'?'Tạo tài khoản':'Đăng nhập';
+    $('aPw').autocomplete=mode==='up'?'new-password':'current-password'; $('aErr').textContent=''; }; });
+  $('fAuth').onsubmit=async function(e){ e.preventDefault(); var b=$('aBtn'); b.disabled=true; $('aErr').textContent='';
+    try{
+      if(mode==='up'){
+        var ph=$('aPhone').value.trim(); if(!/^[0-9 +.]{9,15}$/.test(ph)) throw {message:'Số điện thoại chưa đúng.'};
+        var r=await sb.auth.signUp({email:$('aEmail').value.trim(),password:$('aPw').value,options:{data:{full_name:$('aName').value.trim(),phone:ph}}});
+        if(r.error) throw r.error;
+        if(!r.data.session){ $('aErr').innerHTML='<span class="okmsg">Đã tạo tài khoản. Bạn mở email và bấm link xác nhận, rồi quay lại đăng nhập.</span>'; b.disabled=false; return; }
+      } else {
+        var r2=await sb.auth.signInWithPassword({email:$('aEmail').value.trim(),password:$('aPw').value}); if(r2.error) throw r2.error;
+      }
+      await boot();
+    }catch(err){ $('aErr').textContent=viErr(err); }
+    b.disabled=false; };
+  $('out').onclick=async function(e){ e.preventDefault(); await sb.auth.signOut(); location.reload(); };
+
+  // Hồ sơ
+  $('fProf').onsubmit=async function(e){ e.preventDefault();
+    var r=await sb.from('profiles').insert({user_id:user.id,full_name:$('pName').value.trim(),phone:$('pPhone').value.trim(),province:$('pProv').value.trim()||null});
+    if(r.error){ $('pErr').textContent=viErr(r.error); return; } boot(); };
+
+  // Tin của tôi
+  var ST={pending:'Chờ duyệt',live:'Đang bán',rejected:'Chưa được duyệt',sold:'Đã bán',hidden:'Đã ẩn',reserved:'Có người giữ'};
+  var mineData=[];
+  async function loadMine(){
+    var r=await sb.from('cues').select('*').eq('seller_id',user.id).order('created_at',{ascending:false});
+    mineData=r.data||[];
+    $('mine').innerHTML=mineData.length?mineData.map(function(c){
+      var img=c.photos&&c.photos[0]?'<img src="'+CB.esc(c.photos[0])+'" alt="">':'<div class="ni"></div>';
+      var act=c.status==='live'?'<a href="/co/?ma='+c.code+'" target="_blank">Xem trên chợ</a>':(c.status==='pending'||c.status==='rejected')?'<a href="#" data-edit="'+c.id+'">Sửa</a> · <a href="#" data-del="'+c.id+'">Xóa</a>':'';
+      return '<div class="mrow">'+img+'<div style="min-width:0"><b>'+CB.esc(c.name)+'</b><div class="hint">'+CB.vnd(c.price)+' · Mã '+CB.esc(c.code)+'</div>'+
+        (c.status==='rejected'&&c.reject_note?'<div class="hint" style="color:#B42318">Lý do: '+CB.esc(c.reject_note)+'</div>':'')+'<div class="hint">'+act+'</div></div><span class="st '+c.status+'">'+(ST[c.status]||c.status)+'</span></div>';
+    }).join(''):'<p class="card2" style="text-align:center">Bạn chưa có tin nào. Bấm <b>Đăng tin mới</b> để bắt đầu.</p>';
+  }
+  $('mine').addEventListener('click',async function(e){
+    var ed=e.target.closest('[data-edit]'), dl=e.target.closest('[data-del]');
+    if(ed){ e.preventDefault(); openForm(mineData.filter(function(c){return c.id===ed.dataset.edit;})[0]); }
+    if(dl){ e.preventDefault(); if(!confirm('Xóa tin này?')) return; await sb.from('cues').delete().eq('id',dl.dataset.del); loadMine(); }
+  });
+
+  // Form đăng tin
+  function openForm(c){ editing=c||null; files=[]; geo=null; $('fCue').reset(); $('pv').innerHTML=''; $('cErr').textContent=''; $('geot').textContent='';
+    $('fTitle').textContent=c?'Sửa tin '+c.code:'Đăng tin mới'; $('send').textContent=c?'Lưu và gửi duyệt lại':'Gửi tin để Chợ Bida duyệt';
+    $('ar').value=prof.province||'';
+    if(c){ $('br').value=c.brand||''; $('kd').value=c.kind; $('nm').value=c.name; $('sh').value=c.shaft||''; $('wt').value=c.weight||''; $('cd').value=c.condition||$('cd').value;
+      $('ds').value=c.description||''; $('pr').value=c.price; $('ar').value=c.area; $('aDirect').checked=c.allow_direct; $('aSafe').checked=c.allow_safe;
+      $('pv').innerHTML=(c.photos||[]).map(function(u){return '<img src="'+CB.esc(u)+'" alt="">';}).join(''); }
+    $('fCue').classList.remove('hide'); $('fCue').scrollIntoView({behavior:'smooth'}); }
+  $('newBtn').onclick=function(){ openForm(null); };
+  $('cancel').onclick=function(){ $('fCue').classList.add('hide'); };
+  $('ph').onchange=function(e){ files=[].slice.call(e.target.files,0,8); $('pv').innerHTML=files.map(function(f){return '<img src="'+URL.createObjectURL(f)+'" alt="">';}).join(''); };
+  $('geo').onclick=function(){ navigator.geolocation.getCurrentPosition(function(p){ geo={lat:Math.round(p.coords.latitude*100)/100,lng:Math.round(p.coords.longitude*100)/100}; $('geot').textContent='Đã lấy vị trí.'; },function(){ $('geot').textContent='Không lấy được vị trí.'; }); };
+  function shrink(f){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ var s=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas');
+    c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); c.toBlob(ok,'image/jpeg',0.85); }; im.src=URL.createObjectURL(f); }); }
+  $('fCue').onsubmit=async function(e){ e.preventDefault(); var b=$('send'); $('cErr').textContent='';
+    var keep=editing?(editing.photos||[]):[];
+    if(files.length+ (files.length?0:keep.length) <3){ $('cErr').textContent='Cần ít nhất 3 ảnh.'; return; }
+    if(!$('aDirect').checked && !$('aSafe').checked){ $('cErr').textContent='Chọn ít nhất 1 cách bán.'; return; }
+    var price=num($('pr').value); if(!price||price<100000){ $('cErr').textContent='Giá chưa đúng.'; return; }
+    b.disabled=true; $('cErr').innerHTML='<span class="okmsg">Đang tải ảnh...</span>';
+    try{
+      var urls=keep;
+      if(files.length){ urls=[]; for(var i=0;i<files.length;i++){ var blob=await shrink(files[i]), path='u/'+user.id+'/'+crypto.randomUUID()+'.jpg';
+        var up=await sb.storage.from('anh-co').upload(path,blob,{contentType:'image/jpeg'}); if(up.error) throw up.error;
+        urls.push(sb.storage.from('anh-co').getPublicUrl(path).data.publicUrl); } }
+      var brand=$('br').value.trim(); var mb=CB.BRANDS.filter(function(x){return x.toLowerCase()===brand.toLowerCase();})[0];
+      var row={ seller_id:user.id, status:'pending', verified:false, is_new:false, reject_note:null,
+        name:$('nm').value.trim(), brand:mb||brand||null, kind:$('kd').value, shaft:$('sh').value.trim()||null, weight:$('wt').value.trim()||null,
+        condition:$('cd').value, description:$('ds').value.trim()||null, price:price, area:$('ar').value.trim(), province:prof.province||'Huế',
+        photos:urls, allow_direct:$('aDirect').checked, allow_safe:$('aSafe').checked,
+        owner_name:prof.full_name, owner_phone:prof.phone };
+      if(geo){ row.lat=geo.lat; row.lng=geo.lng; }
+      var r= editing ? await sb.from('cues').update(row).eq('id',editing.id) : await sb.from('cues').insert(row);
+      if(r.error) throw r.error;
+      $('fCue').classList.add('hide'); await loadMine();
+      $('mine').insertAdjacentHTML('afterbegin','<p class="card2 okmsg" style="margin:0"><b>Đã gửi tin.</b> Chợ Bida sẽ duyệt và báo bạn qua Zalo, thường trong ngày.</p>');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }catch(err){ $('cErr').textContent=viErr(err); }
+    b.disabled=false; };
+  boot();
+})();
+</script>
+</body>
+</html>
