@@ -8,9 +8,9 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261220e">
-<link rel="stylesheet" href="/assets/home.css?v=20261220e">
-<link rel="stylesheet" href="/assets/shop.css?v=20261220e">
+<link rel="stylesheet" href="/assets/app.css?v=20261220f">
+<link rel="stylesheet" href="/assets/home.css?v=20261220f">
+<link rel="stylesheet" href="/assets/shop.css?v=20261220f">
 <style>
 .sell{max-width:760px!important;padding-top:28px!important;padding-bottom:40px!important}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 22px}
@@ -110,7 +110,7 @@
       <h2 style="margin:0;font-size:20px" id="fTitle">Đăng tin mới</h2>
       <div class="rules"><b>Quy định đăng tin của Chợ Bida</b>
         <span>Ảnh thật của món hàng, đủ sáng, rõ nét. Thông tin sai so với thực tế thì tin bị gỡ và tài khoản bị khóa.</span>
-        <span>Không chèn số điện thoại, tên shop hay logo riêng lên ảnh, không ghi số điện thoại, Zalo trong mô tả. Chợ Bida tự gắn logo chợ lên ảnh, người mua liên hệ qua Chợ Bida.</span></div>
+        <span>Không chèn số điện thoại, tên shop hay logo riêng lên ảnh. Mô tả không ghi tên shop, tên người bán, số điện thoại, Zalo (Chợ Bida sẽ xóa trước khi đăng). Chợ Bida tự gắn logo chợ lên ảnh, người mua liên hệ qua Chợ Bida.</span></div>
       <label>Bạn bán gì?</label>
       <div class="what" id="what"></div>
       <select id="kd" class="hide" aria-hidden="true"><option value="lo">Cơ lỗ</option><option value="carom">Cơ carom</option><option value="pha">Cơ phá, nhảy</option><option value="ngon">Ngọn rời</option><option value="chuoi">Chuôi rời</option><option value="pk_lo">Lơ</option><option value="pk_tip">Tip, đầu cơ</option><option value="pk_bao">Bao, hộp cơ</option><option value="pk_gang">Găng tay</option><option value="pk_noi">Nối cơ</option><option value="khac">Phụ kiện khác</option></select>
@@ -144,7 +144,7 @@
       </div>
       <label for="cd">Tình trạng</label>
       <select id="cd"><option>Như mới, ít dùng</option><option>Tốt, có xước nhẹ</option><option>Đã dùng nhiều, còn thẳng</option><option>Cần sửa (tip, ren...)</option></select>
-      <label for="ds">Mô tả thêm</label><textarea id="ds" rows="3" maxlength="800" placeholder="Mua năm nào, đã thay tip chưa, có kèm bao, ngọn phụ..."></textarea>
+      <label for="ds">Mô tả thêm</label><textarea id="ds" rows="3" maxlength="800" placeholder="Đã thay tip chưa, có kèm bao, ngọn phụ... Không ghi tên shop, tên người bán, số điện thoại."></textarea>
       <div class="two">
         <div><label for="pr">Giá muốn bán (đồng)</label><input id="pr" required inputmode="numeric" placeholder="7.500.000"></div>
         <div><label for="ar">Khu vực (phường, tỉnh)</label><input id="ar" required maxlength="80" placeholder="Phú Hội, Huế"></div>
@@ -167,10 +167,10 @@
 </main>
 <datalist id="provs"><option>Huế</option><option>Đà Nẵng</option><option>Quảng Trị</option><option>Quảng Bình</option><option>Quảng Nam</option><option>Quảng Ngãi</option><option>Hà Tĩnh</option><option>Nghệ An</option><option>Bình Định</option><option>Gia Lai</option><option>Khánh Hòa</option><option>Hà Nội</option><option>TP Hồ Chí Minh</option></datalist>
 
-<script src="/assets/config.js?v=20261220e"></script>
-<script src="/assets/supabase.js?v=20261220e"></script>
-<script src="/assets/common.js?v=20261220e"></script>
-<script src="/assets/rate.js?v=20261220e"></script>
+<script src="/assets/config.js?v=20261220f"></script>
+<script src="/assets/supabase.js?v=20261220f"></script>
+<script src="/assets/common.js?v=20261220f"></script>
+<script src="/assets/rate.js?v=20261220f"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id);};

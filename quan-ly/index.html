@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex">
 <title>Quản lý | Chợ Bida</title>
 <link rel="icon" href="/favicon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=20261220e">
+<link rel="stylesheet" href="/assets/app.css?v=20261220f">
 <style>.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:var(--soft)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sm{height:38px;font-size:13px;padding:0 10px;border-radius:10px}.pv{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pv img{width:64px;height:64px;object-fit:cover;border-radius:8px}</style>
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sm{height:38px;font-size:13px;padding:0 10px;border-radius:10px}.pv{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pv img{width:64px;height:64px;object-fit:cover;border-radius:8px}.ds-prev{background:#FFFBEA;border:1px solid #F1D29A;border-radius:10px;padding:8px 10px;font-size:13px;margin:4px 0;max-height:180px;overflow:auto}.ds-prev mark{background:#FFD54F;padding:0 2px;border-radius:3px}.ds-det{margin:0 0 10px 66px;font-size:14px}.ds-det summary{cursor:pointer;color:#0E4D3A}.ds-det textarea{width:100%}</style>
 </head>
 <body>
 <header class="top"><div class="wrap"><img src="/assets/logo-toi.svg" alt="Chợ Bida" style="height:30px"><span class="sp"></span><button class="btn-z hide" id="out" style="background:none;cursor:pointer">Đăng xuất</button></div></header>
@@ -47,10 +47,10 @@
     <div class="hide" id="v-rv"></div>
   </div>
 </main>
-<script src="/assets/config.js?v=20261220e"></script>
-<script src="/assets/supabase.js?v=20261220e"></script>
-<script src="/assets/common.js?v=20261220e"></script>
-<script src="/assets/flow.js?v=20261220e"></script>
+<script src="/assets/config.js?v=20261220f"></script>
+<script src="/assets/supabase.js?v=20261220f"></script>
+<script src="/assets/common.js?v=20261220f"></script>
+<script src="/assets/flow.js?v=20261220f"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
@@ -84,13 +84,24 @@
       var r=await sb.from('cues').insert(row).select('code').single(); if(r.error) throw r.error;
       $('serr').innerHTML='Đã đăng, mã <b>'+r.data.code+'</b>. <a href="/co/?ma='+r.data.code+'" target="_blank">Xem trang</a>'; $('v-add').reset(); files=[]; $('pv').innerHTML=''; geo=null;
     }catch(err){ $('serr').textContent='Lỗi: '+(err.message||err); } b.disabled=false; };
+  // Soi mô tả: tô vàng chữ có thể lộ tên shop, người bán, cách liên hệ
+  var FLAG=/shop|store|cửa hàng|tiệm|chính sách|inbox|\bib\b|liên hệ|\blh\b|zalo|facebook|\bfb\b|sđt|sdt|hotline|điện thoại|nhắn tin|bảo hành|fanpage|tiktok/gi;
+  var NAME=/(của|bởi|tại|bên|Shop|shop|Tiệm|tiệm)\s+([A-ZĐÂÊÔƠƯÁÀẢÃẠ][^\s,.;:()!?]*(?:\s+[A-ZĐÂÊÔƠƯÁÀẢÃẠ][^\s,.;:()!?]*)*)/g;
+  function flagged(t){ var hits=[]; var h=CB.esc(t||'').replace(NAME,function(m){ hits.push(m); return '\u0001'+m+'\u0002'; }).replace(FLAG,function(m){ hits.push(m); return '\u0001'+m+'\u0002'; });
+    return {html:h.replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>'),hits:hits}; }
+  function dsBox(c){ var f=flagged(c.description); return '<div class="ds-ed"><label style="margin-top:8px">Mô tả (Chợ Bida sửa được trước khi đăng, xóa tên shop, tên người bán)</label>'+
+      (f.hits.length?'<div class="meta" style="color:#A33"><b>Cần soi '+f.hits.length+' chỗ:</b></div><div class="ds-prev">'+f.html.replace(/\n/g,'<br>')+'</div>':'')+
+      '<textarea rows="5" data-ds="'+c.id+'">'+CB.esc(c.description||'')+'</textarea></div>'; }
   async function loadCues(){ var r=await sb.from('cues').select('*').order('created_at',{ascending:false}).limit(200);
     if(r.error){ $('v-cues').textContent=r.error.message; return; }
     $('v-cues').innerHTML=r.data.map(function(c){ return '<div class="row"><img src="'+CB.esc((c.photos||[])[0]||'')+'" alt=""><div style="flex:1;min-width:0"><b>'+CB.esc(c.code)+'</b> '+CB.esc(c.name)+'<div class="meta">'+CB.vnd(c.price)+' · '+c.status+(c.owner_name?' · chủ: '+CB.esc(c.owner_name)+' '+CB.esc(c.owner_phone||''):'')+'</div></div>'+
-      '<select class="sm" data-id="'+c.id+'" style="width:auto"><option value="live">Đang bán</option><option value="reserved">Có người giữ</option><option value="sold">Đã bán</option><option value="hidden">Ẩn</option><option value="pending">Chờ duyệt</option><option value="rejected">Từ chối</option></select></div>'; }).join('')||'Chưa có cơ.';
+      '<select class="sm" data-id="'+c.id+'" style="width:auto"><option value="live">Đang bán</option><option value="reserved">Có người giữ</option><option value="sold">Đã bán</option><option value="hidden">Ẩn</option><option value="pending">Chờ duyệt</option><option value="rejected">Từ chối</option></select></div>'+(c.seller_id||c.description?'<details class="ds-det"><summary>'+(flagged(c.description).hits.length?'<b style="color:#A33">Mô tả có chữ cần soi</b>':'Sửa mô tả')+'</summary>'+dsBox(c)+'<button class="btn sm" data-dssave="'+c.id+'">Lưu mô tả</button></details>':''); }).join('')||'Chưa có cơ.';
     r.data.forEach(function(c){ var s=document.querySelector('select[data-id="'+c.id+'"]'); s.value=c.status;
       s.onchange=async function(){ var u={status:s.value}; if(s.value==='sold'){ u.sold_at=new Date().toISOString(); u.sold_price=num(prompt('Giá bán thật (đ)?',c.price))||c.price; }
         var x=await sb.from('cues').update(u).eq('id',c.id); if(x.error) alert(x.error.message); }; }); }
+  document.addEventListener('click',async function(e){ var b=e.target.closest('[data-dssave]'); if(!b) return;
+    var t=document.querySelector('[data-ds="'+b.dataset.dssave+'"]').value.trim();
+    var x=await sb.from('cues').update({description:t||null}).eq('id',b.dataset.dssave); if(x.error) alert(x.error.message); else { b.textContent='Đã lưu'; setTimeout(function(){ b.textContent='Lưu mô tả'; },1500); } });
   async function loadReq(){ var r=await sb.from('requests').select('*').order('created_at',{ascending:false}).limit(200);
     if(r.error){ $('v-req').textContent=r.error.message; return; }
     $('v-req').innerHTML=r.data.map(function(q){ return '<div class="row"><div style="flex:1"><b>'+(q.mode==='safe'?'Qua Chợ Bida':'Trực tiếp')+'</b> · '+CB.esc(q.cue_code)+' · '+CB.esc(q.name)+' · <a href="https://zalo.me/'+CB.esc(q.phone.replace(/[^0-9]/g,''))+'">'+CB.esc(q.phone)+'</a><div class="meta">'+CB.esc(q.message||'')+' · '+new Date(q.created_at).toLocaleString('vi-VN')+' · '+q.status+'</div></div></div>'; }).join('')||'Chưa có yêu cầu.'; }
@@ -178,7 +189,7 @@
         '<div class="meta">Đầu ngọn: '+CB.esc(c.tip_mm||'-')+' · Ren: '+CB.esc(c.joint||'-')+' · Năm mua: '+CB.esc(c.bought_year||'-')+' · Lỗi: '+CB.esc(c.defects||'-')+'</div>'+
         (c.video_url?'<div class="meta"><a target="_blank" rel="noopener" href="'+CB.esc(c.video_url)+'">Xem video quay cơ</a></div>':'<div class="meta" style="color:#A33">Chưa có video</div>')+
         (c.want_point?'<div class="meta" style="color:#B07A20"><b>Người bán muốn mang cơ đến Điểm Chợ Bida.</b> Hẹn ngày nhận, test xong mới tick "Đang ở Điểm Huế".</div>':'')+
-        (c.description?'<div class="meta">'+CB.esc(c.description)+'</div>':'')+
+        dsBox(c)+
         '<div class="meta">Người bán: <b>'+CB.esc(c.owner_name||'')+'</b> · <a href="https://zalo.me/'+CB.esc((c.owner_phone||'').replace(/[^0-9]/g,''))+'" target="_blank">'+CB.esc(c.owner_phone||'')+'</a> · Cho chọn: '+(c.allow_direct?'trực tiếp ':'')+(c.allow_safe?'qua Chợ Bida':'')+'</div>'+
         '<div class="meta" style="color:#B07A20">Soi từng ảnh: không có số điện thoại, tên shop, logo, chữ ký, watermark.</div>'+
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><label style="margin:0;font-weight:500"><input type="checkbox" data-vf="'+c.id+'" style="width:auto"> Đã kiểm tra qua video call</label><label style="margin:0;font-weight:500"><input type="checkbox" data-pt="'+c.id+'" style="width:auto"> Đang ở Điểm Huế</label>'+
@@ -189,6 +200,7 @@
     if(wm){ x=await sb.from('cues').update({status:'rejected',reject_note:'Ảnh có số điện thoại, tên shop, logo hoặc watermark. Bạn chụp lại ảnh sạch (không chèn chữ) rồi gửi lại tin.'}).eq('id',wm.dataset.wm); if(x.error) alert(x.error.message); loadWait(); return; }
     if(ok){ var vf=document.querySelector('[data-vf="'+ok.dataset.ok+'"]').checked, pt=document.querySelector('[data-pt="'+ok.dataset.ok+'"]').checked;
       var up={status:'live',verified:vf||pt,reject_note:null,created_at:new Date().toISOString()}; if(pt) up.point='HUE';
+      var dt=document.querySelector('[data-ds="'+ok.dataset.ok+'"]'); if(dt) up.description=dt.value.trim()||null;
       x=await sb.from('cues').update(up).eq('id',ok.dataset.ok); if(x.error) alert(x.error.message); loadWait(); }
     if(no){ var why=prompt('Lý do từ chối (người bán sẽ thấy):','Ảnh chưa rõ, cần chụp thêm đầu tip và khớp ren'); if(why===null) return;
       x=await sb.from('cues').update({status:'rejected',reject_note:why}).eq('id',no.dataset.no); if(x.error) alert(x.error.message); loadWait(); }
