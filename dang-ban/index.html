@@ -8,9 +8,9 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261220g">
-<link rel="stylesheet" href="/assets/home.css?v=20261220g">
-<link rel="stylesheet" href="/assets/shop.css?v=20261220g">
+<link rel="stylesheet" href="/assets/app.css?v=20261220h">
+<link rel="stylesheet" href="/assets/home.css?v=20261220h">
+<link rel="stylesheet" href="/assets/shop.css?v=20261220h">
 <style>
 .sell{max-width:760px!important;padding-top:28px!important;padding-bottom:40px!important}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 22px}
@@ -147,6 +147,7 @@
       <label for="ds">Mô tả thêm</label><textarea id="ds" rows="3" maxlength="800" placeholder="Đã thay tip chưa, có kèm bao, ngọn phụ... Không ghi tên shop, tên người bán, số điện thoại."></textarea>
       <div class="two">
         <div><label for="pr">Giá muốn bán (đồng)</label><input id="pr" required inputmode="numeric" placeholder="7.500.000"></div>
+        <div><label for="np">Giá mới hiện tại <span class="hint">(nếu biết)</span></label><input id="np" inputmode="numeric" placeholder="15.000.000"><p class="hint" id="npHint" style="margin:4px 0 0">Giá mua mới ở hãng, shop. Tin sẽ hiện "rẻ hơn mới bao nhiêu %".</p></div>
         <div><label for="ar">Khu vực (phường, tỉnh)</label><input id="ar" required maxlength="80" placeholder="Phú Hội, Huế"></div>
       </div>
       <button type="button" class="btn alt" style="height:40px;font-size:14px;margin-top:10px" id="geo">Dùng vị trí của tôi (làm tròn khoảng 1 km)</button> <span class="hint" id="geot"></span>
@@ -167,10 +168,10 @@
 </main>
 <datalist id="provs"><option>Huế</option><option>Đà Nẵng</option><option>Quảng Trị</option><option>Quảng Bình</option><option>Quảng Nam</option><option>Quảng Ngãi</option><option>Hà Tĩnh</option><option>Nghệ An</option><option>Bình Định</option><option>Gia Lai</option><option>Khánh Hòa</option><option>Hà Nội</option><option>TP Hồ Chí Minh</option></datalist>
 
-<script src="/assets/config.js?v=20261220g"></script>
-<script src="/assets/supabase.js?v=20261220g"></script>
-<script src="/assets/common.js?v=20261220g"></script>
-<script src="/assets/rate.js?v=20261220g"></script>
+<script src="/assets/config.js?v=20261220h"></script>
+<script src="/assets/supabase.js?v=20261220h"></script>
+<script src="/assets/common.js?v=20261220h"></script>
+<script src="/assets/rate.js?v=20261220h"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id);};
@@ -277,6 +278,8 @@
     $('phNeed').textContent='(ít nhất '+minPics()+', tối đa 10, ảnh đầu làm ảnh bìa)';
     $('phTip').textContent=acc?'Nên chụp toàn cảnh, cận logo, tem và chỗ trầy (nếu có). Càng nhiều ảnh rõ, người mua càng tin.':'Nên chụp nhiều góc: toàn thân cây cơ, đầu tip, khớp ren, logo hoặc số serial, tay cầm, vết xước (nếu có). Càng nhiều ảnh rõ, người mua càng tin.'; }
   $('sDiff').onchange=applyKind;
+  function npHint(){ var a=num($('pr').value), n=num($('np').value); $('npHint').textContent=(a&&n&&n>a)?'Người mua sẽ thấy: rẻ hơn mua mới '+Math.round((1-a/n)*100)+'% ('+CB.vnd(n-a)+').':'Giá mua mới ở hãng, shop. Tin sẽ hiện "rẻ hơn mới bao nhiêu %".'; }
+  $('pr').addEventListener('input',npHint); $('np').addEventListener('input',npHint);
   function drawPics(){ $('pics').innerHTML=pics.map(function(f,i){ return '<div class="pic" style="background-image:url('+f.u+')">'+(i===0?'<em>Ảnh bìa</em>':'')+'<button type="button" data-rm="'+i+'" aria-label="Bỏ ảnh">×</button></div>'; }).join(''); }
   $('pics').onclick=function(e){ var r=e.target.closest('[data-rm]'); if(!r) return; pics.splice(+r.dataset.rm,1); drawPics(); };
   function imgSize(f){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ ok(Math.max(im.width,im.height)); }; im.onerror=function(){ ok(0); }; im.src=URL.createObjectURL(f); }); }
@@ -289,7 +292,7 @@
     $('fTitle').textContent=c?'Sửa tin '+c.code:'Đăng tin mới'; $('send').textContent=c?'Lưu và gửi duyệt lại':'Gửi tin để Chợ Bida duyệt';
     $('ar').value=prof.province||'';
     if(c){ $('br').value=c.brand||''; $('kd').value=c.kind; $('nm').value=c.name; $('sh').value=c.shaft||''; $('sDiff').checked=false; $('wt').value=c.weight||''; $('cd').value=c.condition||$('cd').value;
-      $('ds').value=c.description||''; $('pr').value=c.price; $('ar').value=c.area; $('aDirect').checked=c.allow_direct; $('aSafe').checked=c.allow_safe;
+      $('ds').value=c.description||''; $('pr').value=c.price; $('np').value=c.new_price||''; $('ar').value=c.area; $('aDirect').checked=c.allow_direct; $('aSafe').checked=c.allow_safe;
       $('tp').value=c.tip_mm||''; $('jt').value=c.joint||''; $('yr').value=c.bought_year||''; $('df').value=c.defects||''; $('vdl').value=c.video_url||'';
       if(c.want_point) document.querySelector('input[name=hold][value=point]').checked=true;
       $('pics').insertAdjacentHTML('beforebegin','<p class="hint" id="keepNote">Tin cũ có '+(c.photos||[]).length+' ảnh. Thêm ảnh mới để thay toàn bộ, không thêm thì giữ ảnh cũ.</p>'); }
@@ -314,6 +317,7 @@
     if(RATE.CONTACT.test([$('nm').value,$('ds').value,$('df').value,$('sh').value,$('wt').value,$('ar').value].join(' '))){ $('cErr').textContent='Tin đăng không được ghi số điện thoại, Zalo, Facebook hay link. Người mua liên hệ qua Chợ Bida.'; return; }
     if(!$('aDirect').checked && !$('aSafe').checked){ $('cErr').textContent='Chọn ít nhất 1 cách bán.'; return; }
     var price=num($('pr').value); if(!price||price<(acc?10000:100000)){ $('cErr').textContent='Giá chưa đúng.'; return; }
+    var nprice=num($('np').value); if(nprice && nprice<=price){ $('cErr').textContent='Giá mới phải cao hơn giá bạn bán (hoặc để trống).'; return; }
     b.disabled=true; $('cErr').innerHTML='<span class="okmsg">Đang tải ảnh...</span>';
     try{
       var urls=keep;
@@ -328,14 +332,15 @@
         name:$('nm').value.trim(), brand:mb||brand||null, kind:$('kd').value, shaft:([full&&$('sDiff').checked?$('sb').value.trim():'',$('sh').value.trim()].filter(Boolean).join(' ')||null), weight:$('wt').value.trim()||null,
         condition:$('cd').value, description:$('ds').value.trim()||null, price:price, area:$('ar').value.trim(), province:prof.province||'Huế',
         photos:urls, video_url:vurl, tip_mm:$('tp').value.trim()||null, joint:$('jt').value||null, bought_year:$('yr').value.trim()||null, defects:$('df').value.trim(),
-        want_point:document.querySelector('input[name=hold]:checked').value==='point', allow_direct:$('aDirect').checked, allow_safe:$('aSafe').checked,
+        new_price:nprice||null, want_point:document.querySelector('input[name=hold]:checked').value==='point', allow_direct:$('aDirect').checked, allow_safe:$('aSafe').checked,
         owner_name:prof.full_name, owner_phone:prof.phone };
       if(geo){ row.lat=geo.lat; row.lng=geo.lng; }
       var save=function(x){ return editing ? sb.from('cues').update(x).eq('id',editing.id) : sb.from('cues').insert(x); };
       var r=await save(row);
       if(r.error && /column|schema cache/i.test(r.error.message||'')){ // chưa chạy cap-nhat-5.sql: gộp thông số vào mô tả
         var extra='Đầu ngọn: '+(row.tip_mm||'-')+' · Ren: '+(row.joint||'-')+' · Năm mua: '+row.bought_year+' · Lỗi: '+row.defects+(row.want_point?' · Muốn gửi Điểm Chợ Bida':'');
-        ['tip_mm','joint','bought_year','defects','want_point'].forEach(function(k){ delete row[k]; });
+        if(row.new_price) extra+=' · Giá mới: '+CB.vnd(row.new_price);
+        ['tip_mm','joint','bought_year','defects','want_point','new_price'].forEach(function(k){ delete row[k]; });
         row.description=(extra+(row.description?'\n'+row.description:'')).slice(0,800); r=await save(row); }
       if(r.error) throw r.error;
       $('fCue').classList.add('hide'); await loadMine();

@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261220g"><link rel="stylesheet" href="/assets/home.css?v=20261220g"><link rel="stylesheet" href="/assets/shop.css?v=20261220g">
+<link rel="stylesheet" href="/assets/app.css?v=20261220h"><link rel="stylesheet" href="/assets/home.css?v=20261220h"><link rel="stylesheet" href="/assets/shop.css?v=20261220h">
 <meta name="robots" content="noindex">
 </head>
 <body class="home">
@@ -45,10 +45,10 @@
   <div><a href="/?tinh-trang=moi#shop">Hàng mới chính hãng</a><a href="/?tinh-trang=cu#shop">Chợ cơ lướt</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a></div>
 </div></footer>
 
-<script src="/assets/config.js?v=20261220g"></script>
-<script src="/assets/supabase.js?v=20261220g"></script>
-<script src="/assets/common.js?v=20261220g"></script>
-<script src="/assets/rate.js?v=20261220g"></script>
+<script src="/assets/config.js?v=20261220h"></script>
+<script src="/assets/supabase.js?v=20261220h"></script>
+<script src="/assets/common.js?v=20261220h"></script>
+<script src="/assets/rate.js?v=20261220h"></script>
 <script>
 (function(){ var $=function(i){return document.getElementById(i);};
   var ma=(new URLSearchParams(location.search).get('ma')||'').toUpperCase().trim();
@@ -56,7 +56,7 @@
     var img=p0?'<img loading="lazy" src="'+CB.esc(th)+'"'+(th!==p0?' onerror="this.onerror=null;this.src=\''+CB.esc(p0)+'\'"':'')+' alt="'+CB.esc(c.name)+'">':'<div class="noimg">Chợ Bida</div>';
     var tag=c.point?'<span class="tag ok">Tại Điểm Chợ Bida</span>':c.verified?'<span class="tag ok">Kiểm tra qua video</span>':'<span class="tag">Chưa kiểm tra</span>';
     return '<a class="pcard'+(c.status==='sold'?' is-sold':'')+'" href="/co/?ma='+encodeURIComponent(c.code)+'"><div class="pimg">'+img+'<div class="tags">'+(c.status==='sold'?'<span class="tag sold">Đã bán</span>':c.status==='reserved'?'<span class="tag sold">Có người giữ</span>':tag)+'</div></div>'+
-      '<div class="pbody"><span class="pbrand">'+CB.esc(c.brand||CB.KIND[c.kind]||'')+'</span><h3>'+CB.esc(c.name)+'</h3><div class="pprice">'+CB.vnd(c.status==='sold'&&c.sold_price?c.sold_price:c.price)+'</div><div class="psub">'+CB.esc(c.area||'')+'</div></div></a>'; }
+      '<div class="pbody"><span class="pbrand">'+CB.esc(c.brand||CB.KIND[c.kind]||'')+'</span><h3>'+CB.esc(c.name)+'</h3><div class="pprice">'+CB.vnd(c.status==='sold'&&c.sold_price?c.sold_price:c.price)+'</div>'+(c.status==='sold'?'':CB.priceOld(c))+'<div class="psub">'+CB.esc(c.area||'')+'</div></div></a>'; }
   if(!/^CB-[0-9A-F]{5}$/.test(ma)){ $('msg').textContent='Không tìm thấy người bán.'; return; }
   document.title='Người bán '+ma+' | Chợ Bida';
   Promise.all([RATE.rep(ma), CB.live?CB.sb.from('cues_public').select('*').eq('seller_alias',ma).order('created_at',{ascending:false}).limit(200):{data:[]}]).then(function(x){

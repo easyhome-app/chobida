@@ -75,5 +75,8 @@
         x.globalAlpha=.55; x.fillStyle='#0B3F30'; x.beginPath(); x.moveTo(bx+r,by); x.arcTo(bx+w+pad*2,by,bx+w+pad*2,by+h+pad*2,r); x.arcTo(bx+w+pad*2,by+h+pad*2,bx,by+h+pad*2,r); x.arcTo(bx,by+h+pad*2,bx,by,r); x.arcTo(bx,by,bx+w+pad*2,by,r); x.closePath(); x.fill();
         x.globalAlpha=.92; x.drawImage(lg,bx+pad,by+pad,w,h); x.globalAlpha=1; }
       c.toBlob(ok,'image/jpeg',max<1000?0.78:0.82); }; im.src=URL.createObjectURL(f); }); }
-  window.CB = { C:C, live:live, sb:sb, KIND:KIND, BRANDS:BRANDS, vnd:vnd, esc:esc, km:km, kmText:kmText, listCues:listCues, getCue:getCue, sendRequest:sendRequest, zaloLink:zaloLink, isAcc:isAcc, cart:cart, saveCart:saveCart, addCart:addCart, badge:badge, digits:digits, placeOrder:placeOrder, trackOrder:trackOrder, qr:qr, photo:photo };
+  // Giá đồ lướt: giá bán + giá mới gạch ngang + % rẻ hơn
+  function off(c){ return (!c.is_new && c.new_price && c.price && c.new_price>c.price)?Math.round((1-c.price/c.new_price)*100):0; }
+  function priceOld(c){ var o=off(c); return o?'<span class="pold"><s>'+vnd(c.new_price)+'</s><b>-'+o+'%</b></span>':''; }
+  window.CB = { C:C, live:live, sb:sb, KIND:KIND, BRANDS:BRANDS, vnd:vnd, esc:esc, km:km, kmText:kmText, listCues:listCues, getCue:getCue, sendRequest:sendRequest, zaloLink:zaloLink, isAcc:isAcc, cart:cart, saveCart:saveCart, addCart:addCart, badge:badge, digits:digits, placeOrder:placeOrder, trackOrder:trackOrder, qr:qr, photo:photo, off:off, priceOld:priceOld };
 })();

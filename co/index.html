@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261220g"><link rel="stylesheet" href="/assets/home.css?v=20261220g"><link rel="stylesheet" href="/assets/shop.css?v=20261220g">
+<link rel="stylesheet" href="/assets/app.css?v=20261220h"><link rel="stylesheet" href="/assets/home.css?v=20261220h"><link rel="stylesheet" href="/assets/shop.css?v=20261220h">
 </head>
 <body class="home">
 <header class="hd">
@@ -38,7 +38,7 @@
     <div>
       <span class="pbrand" id="brand"></span>
       <h1 id="name"></h1>
-      <div class="pprice" id="price"></div>
+      <div class="pprice" id="price"></div><div id="pOld"></div>
       <div class="pmeta" id="where"></div>
       <div class="specs" id="specs" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0"></div>
       <div class="perks hide" id="check"></div>
@@ -53,11 +53,11 @@
   <div><a href="/?tinh-trang=moi#shop">Hàng mới chính hãng</a><a href="/?tinh-trang=cu#shop">Chợ cơ lướt</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a></div>
 </div></footer>
 
-<script src="/assets/config.js?v=20261220g"></script>
-<script src="/assets/supabase.js?v=20261220g"></script>
-<script src="/assets/common.js?v=20261220g"></script>
-<script src="/assets/flow.js?v=20261220g"></script>
-<script src="/assets/rate.js?v=20261220g"></script>
+<script src="/assets/config.js?v=20261220h"></script>
+<script src="/assets/supabase.js?v=20261220h"></script>
+<script src="/assets/common.js?v=20261220h"></script>
+<script src="/assets/flow.js?v=20261220h"></script>
+<script src="/assets/rate.js?v=20261220h"></script>
 <script>
 (function(){
   var code=(new URLSearchParams(location.search).get('ma')||'').toUpperCase();
@@ -67,9 +67,10 @@
     if(c.url && /^M\d+$/.test(c.code)){ location.replace(c.url); return; }
     $('msg').classList.add('hide'); $('page').classList.remove('hide');
     document.title=c.name+' | Chợ Bida';
-    $('brand').textContent=(c.brand||'')+' · '+(c.is_new?'Hàng mới':'Hàng cũ (pass lại)');
+    $('brand').textContent=(c.brand||'')+' · '+(c.is_new?'Hàng mới':'Đồ lướt');
     $('name').textContent=c.name;
     $('price').textContent=CB.vnd(c.status==='sold'&&c.sold_price?c.sold_price:c.price);
+    if(c.status!=='sold' && CB.off(c)) $('pOld').innerHTML=CB.priceOld(c)+'<span class="psave">Rẻ hơn mua mới '+CB.vnd(c.new_price-c.price)+'</span>';
     $('where').textContent=(c.is_new?'Giao toàn quốc':c.area)+' · Mã '+c.code;
     var ph=c.photos||[];
     $('imgBox').innerHTML=ph[0]?'<img id="hero" src="'+CB.esc(ph[0])+'" alt="'+CB.esc(c.name)+'">':'<div class="noimg2"><img src="/assets/logo-toi.svg" alt=""><span>Chưa có ảnh</span></div>';

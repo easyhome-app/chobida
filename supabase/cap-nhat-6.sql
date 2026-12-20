@@ -181,13 +181,16 @@ $$;
 revoke all on function public.track_order(text, text) from public;
 grant execute on function public.track_order(text, text) to anon, authenticated;
 
--- 5) Xem công khai: thêm mã người bán (CB-XXXXX), vẫn không có tên, số điện thoại
+-- 5) Giá mới (giá hãng hiện tại) để hiện % giảm cho đồ lướt
+alter table public.cues add column if not exists new_price bigint check (new_price is null or new_price >= 0);
+
+-- Xem công khai: thêm mã người bán (CB-XXXXX), vẫn không có tên, số điện thoại
 drop view if exists public.cues_public;
 create view public.cues_public with (security_invoker = false) as
   select c.id, c.code, c.name, c.kind, c.brand, c.shaft, c.weight, c.condition, c.description, c.price, c.area, c.province,
          c.lat, c.lng, c.photos, c.video_url, c.verified, c.check_note, c.allow_direct, c.allow_safe, c.status,
          c.sold_price, c.sold_at, c.created_at, c.is_new, c.tip_mm, c.joint, c.bought_year, c.defects, c.point,
-         p.alias as seller_alias
+         c.new_price, p.alias as seller_alias
   from public.cues c left join public.profiles p on p.user_id = c.seller_id
   where c.status in ('live', 'reserved', 'sold');
 grant select on public.cues_public to anon, authenticated;

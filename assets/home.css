@@ -202,3 +202,9 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
   .empty b{font-size:19px}
   .empty p{font-size:15px}
 }
+
+.pold{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:13px;color:#8A928E}
+.pold s{text-decoration-thickness:1px}
+.pold b{background:#C8202B;color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px}
+.pd .pold{font-size:16px;margin:2px 0 4px}.pd .pold b{font-size:14px;padding:2px 8px}
+.psave{display:inline-block;margin:2px 0 6px;font-size:14px;font-weight:700;color:#B42318}

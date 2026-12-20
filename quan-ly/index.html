@@ -7,8 +7,8 @@
 <title>Quản lý | Chợ Bida</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261220g">
-<link rel="stylesheet" href="/assets/admin.css?v=20261220g">
+<link rel="stylesheet" href="/assets/app.css?v=20261220h">
+<link rel="stylesheet" href="/assets/admin.css?v=20261220h">
 <style>.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:var(--soft)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sm{height:38px;font-size:13px;padding:0 10px;border-radius:10px}.pv{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pv img{width:64px;height:64px;object-fit:cover;border-radius:8px}.ds-prev{background:#FFFBEA;border:1px solid #F1D29A;border-radius:10px;padding:8px 10px;font-size:13px;margin:4px 0;max-height:180px;overflow:auto}.ds-prev mark{background:#FFD54F;padding:0 2px;border-radius:3px}.ds-det{margin:0 0 10px 66px;font-size:14px}.ds-det summary{cursor:pointer;color:#0E4D3A}.ds-det textarea{width:100%}</style>
 </head>
@@ -29,6 +29,7 @@
       <label for="nm">Tên cơ</label><input id="nm" required placeholder="Predator REVO 12.4, ngọn carbon">
       <div class="two"><div><label for="kd">Loại</label><select id="kd"><option value="lo">Cơ lỗ</option><option value="carom">Cơ carom</option><option value="pha">Cơ phá, nhảy</option><option value="ngon">Ngọn rời</option><option value="chuoi">Chuôi rời</option><option value="pk_lo">Phụ kiện: Lơ</option><option value="pk_tip">Phụ kiện: Tip, đầu cơ</option><option value="pk_bao">Phụ kiện: Bao, hộp cơ</option><option value="pk_gang">Phụ kiện: Găng tay</option><option value="pk_noi">Phụ kiện: Nối cơ</option><option value="khac">Phụ kiện khác</option></select></div>
       <div><label for="pr">Giá bán (đ)</label><input id="pr" required inputmode="numeric" placeholder="8500000"></div></div>
+      <label for="np">Giá mới hiện tại (đ, để hiện % rẻ hơn, chỉ cho đồ lướt)</label><input id="np" inputmode="numeric" placeholder="15000000">
       <div class="two"><div><label for="sh">Ngọn</label><input id="sh" placeholder="Carbon 12,4 mm"></div><div><label for="wt">Nặng</label><input id="wt" placeholder="19 oz"></div></div>
       <label for="cd">Tình trạng</label><input id="cd" placeholder="Thẳng, tip mới thay">
       <div class="two"><div><label for="ar">Khu vực (phường, tỉnh)</label><input id="ar" required placeholder="Phú Hội, Huế"></div><div><label for="pv2">Tỉnh</label><input id="pv2" value="Huế"></div></div>
@@ -49,10 +50,10 @@
     <div class="hide" id="v-rv"></div>
   </div>
 </main>
-<script src="/assets/config.js?v=20261220g"></script>
-<script src="/assets/supabase.js?v=20261220g"></script>
-<script src="/assets/common.js?v=20261220g"></script>
-<script src="/assets/flow.js?v=20261220g"></script>
+<script src="/assets/config.js?v=20261220h"></script>
+<script src="/assets/supabase.js?v=20261220h"></script>
+<script src="/assets/common.js?v=20261220h"></script>
+<script src="/assets/flow.js?v=20261220h"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
@@ -80,7 +81,7 @@
       for(var i=0;i<files.length;i++){ var blob=await CB.photo(files[i]), path=new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.jpg';
         var up=await sb.storage.from('anh-co').upload(path,blob,{contentType:'image/jpeg'}); if(up.error) throw up.error;
         urls.push(sb.storage.from('anh-co').getPublicUrl(path).data.publicUrl); }
-      var row={ name:$('nm').value.trim(), kind:$('kd').value, brand:brandName($('br').value), is_new:isNew, price:num($('pr').value), shaft:$('sh').value||null, weight:$('wt').value||null, condition:$('cd').value||null,
+      var row={ name:$('nm').value.trim(), kind:$('kd').value, brand:brandName($('br').value), is_new:isNew, price:num($('pr').value), new_price:(!isNew&&num($('np').value))||null, shaft:$('sh').value||null, weight:$('wt').value||null, condition:$('cd').value||null,
         area:$('ar').value.trim(), province:$('pv2').value||'Huế', lat:geo&&geo.lat, lng:geo&&geo.lng, photos:urls, video_url:$('vd').value||null,
         verified:$('vf').checked, check_note:$('vn').value||null, owner_name:$('on').value||null, owner_phone:$('op').value||null, owner_floor:num($('of').value) };
       var r=await sb.from('cues').insert(row).select('code').single(); if(r.error) throw r.error;
@@ -186,7 +187,7 @@
     $('nWait').textContent=r.data.length?'('+r.data.length+')':'';
     $('v-wait').innerHTML=r.data.length?r.data.map(function(c){
       return '<div class="it"><div class="pv">'+(c.photos||[]).map(function(u){return '<a href="'+CB.esc(u)+'" target="_blank"><img src="'+CB.esc(u)+'" alt=""></a>';}).join('')+'</div>'+
-        '<p style="margin:8px 0 2px"><b>'+CB.esc(c.code)+' · '+CB.esc(c.brand||'')+' · '+CB.esc(c.name)+'</b> · '+CB.vnd(c.price)+'</p>'+
+        '<p style="margin:8px 0 2px"><b>'+CB.esc(c.code)+' · '+CB.esc(c.brand||'')+' · '+CB.esc(c.name)+'</b> · '+CB.vnd(c.price)+(c.new_price?' <span class="meta">(mới '+CB.vnd(c.new_price)+(CB.off(c)?', rẻ hơn '+CB.off(c)+'%':'')+')</span>':'')+'</p>'+
         '<div class="meta">'+[CB.KIND[c.kind]||c.kind,c.condition,c.area].filter(Boolean).map(CB.esc).join(' · ')+' · Ngọn: '+CB.esc(c.shaft||'-')+' · Nặng: '+CB.esc(c.weight||'-')+'</div>'+
         '<div class="meta">Đầu ngọn: '+CB.esc(c.tip_mm||'-')+' · Ren: '+CB.esc(c.joint||'-')+' · Năm mua: '+CB.esc(c.bought_year||'-')+' · Lỗi: '+CB.esc(c.defects||'-')+'</div>'+
         (c.video_url?'<div class="meta"><a target="_blank" rel="noopener" href="'+CB.esc(c.video_url)+'">Xem video quay cơ</a></div>':'<div class="meta" style="color:#A33">Chưa có video</div>')+
