@@ -20,7 +20,7 @@
   function kmText(d){ if(d==null) return ''; return d<1 ? 'dưới 1 km' : 'cách ' + (d<10 ? d.toFixed(1).replace('.',',') : Math.round(d)) + ' km'; }
   // Danh mục cơ mới của đối tác: file tĩnh assets/co-moi.json (mã M001...)
   var newP=null;
-  function listNew(){ if(!newP) newP=fetch('/assets/co-moi.json').then(function(r){return r.ok?r.json():[];}).then(function(a){return a.filter(function(c){return !c.hidden;});}).catch(function(){return [];}); return newP; }
+  function listNew(){ if(C.showNew===false) return Promise.resolve([]); if(!newP) newP=fetch('/assets/co-moi.json').then(function(r){return r.ok?r.json():[];}).then(function(a){return a.filter(function(c){return !c.hidden;});}).catch(function(){return [];}); return newP; }
   async function listCues(){
     var nw = await listNew();
     if(!live) return DEMO.concat(nw);
