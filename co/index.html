@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261221b"><link rel="stylesheet" href="/assets/home.css?v=20261221b"><link rel="stylesheet" href="/assets/shop.css?v=20261221b">
+<link rel="stylesheet" href="/assets/app.css?v=20261221c"><link rel="stylesheet" href="/assets/home.css?v=20261221c"><link rel="stylesheet" href="/assets/shop.css?v=20261221c">
 </head>
 <body class="home">
 <header class="hd">
@@ -53,11 +53,11 @@
   <div><a href="/?tinh-trang=moi#shop">Hàng mới chính hãng</a><a href="/?tinh-trang=cu#shop">Chợ cơ lướt</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a></div>
 </div></footer>
 
-<script src="/assets/config.js?v=20261221b"></script>
-<script src="/assets/supabase.js?v=20261221b"></script>
-<script src="/assets/common.js?v=20261221b"></script>
-<script src="/assets/flow.js?v=20261221b"></script>
-<script src="/assets/rate.js?v=20261221b"></script>
+<script src="/assets/config.js?v=20261221c"></script>
+<script src="/assets/supabase.js?v=20261221c"></script>
+<script src="/assets/common.js?v=20261221c"></script>
+<script src="/assets/flow.js?v=20261221c"></script>
+<script src="/assets/rate.js?v=20261221c"></script>
 <script>
 (function(){
   var code=(new URLSearchParams(location.search).get('ma')||'').toUpperCase();
@@ -70,7 +70,7 @@
     $('brand').textContent=(c.brand||'')+' · '+(c.is_new?'Hàng mới':'Đồ lướt');
     $('name').textContent=c.name;
     $('price').textContent=CB.vnd(c.status==='sold'&&c.sold_price?c.sold_price:c.price);
-    if(c.status!=='sold' && CB.off(c)) $('pOld').innerHTML=CB.priceOld(c)+'<span class="psave">Rẻ hơn mua mới '+CB.vnd(c.new_price-c.price)+'</span>';
+    if(c.status!=='sold' && (CB.off(c)||CB.cut(c))) $('pOld').innerHTML=CB.priceOld(c)+(CB.off(c)?'<span class="psave">Rẻ hơn mua mới '+CB.vnd(c.new_price-c.price)+'</span>':'');
     $('where').textContent=(c.is_new?'Giao toàn quốc':c.area)+' · Mã '+c.code;
     var ph=c.photos||[];
     $('imgBox').innerHTML=ph[0]?'<img id="hero" src="'+CB.esc(ph[0])+'" alt="'+CB.esc(c.name)+'">':'<div class="noimg2"><img src="/assets/logo-toi.svg" alt=""><span>Chưa có ảnh</span></div>';

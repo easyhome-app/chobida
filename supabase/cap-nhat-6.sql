@@ -184,13 +184,52 @@ grant execute on function public.track_order(text, text) to anon, authenticated;
 -- 5) Giá mới (giá hãng hiện tại) để hiện % giảm cho đồ lướt
 alter table public.cues add column if not exists new_price bigint check (new_price is null or new_price >= 0);
 
+-- 6) Người bán tự giảm giá (lên ngay, không cần duyệt lại), tự gỡ tin, báo đã bán
+alter table public.cues add column if not exists prev_price bigint;
+alter table public.cues add column if not exists price_cut_at timestamptz;
+
+create or replace function public.seller_cut_price(p_code text, p_price bigint) returns text
+language plpgsql security definer set search_path = public as $$
+declare c record;
+begin
+  select * into c from public.cues where code = upper(trim(p_code)) and seller_id = auth.uid();
+  if not found then raise exception 'Không tìm thấy tin của bạn'; end if;
+  if c.status not in ('live', 'reserved') then raise exception 'Chỉ giảm giá được tin đang bán'; end if;
+  if p_price is null or p_price >= c.price then raise exception 'Giá mới phải thấp hơn giá đang bán. Muốn tăng giá thì bấm Sửa tin.'; end if;
+  if p_price < 10000 then raise exception 'Giá chưa đúng'; end if;
+  update public.cues set prev_price = c.price, price = p_price, price_cut_at = now() where id = c.id;
+  return 'ok';
+end $$;
+revoke all on function public.seller_cut_price(text, bigint) from public;
+grant execute on function public.seller_cut_price(text, bigint) to authenticated;
+
+create or replace function public.seller_set_status(p_code text, p_status text) returns text
+language plpgsql security definer set search_path = public as $$
+declare c record;
+begin
+  if p_status not in ('hidden', 'sold') then raise exception 'Trạng thái không hợp lệ'; end if;
+  select * into c from public.cues where code = upper(trim(p_code)) and seller_id = auth.uid();
+  if not found then raise exception 'Không tìm thấy tin của bạn'; end if;
+  if c.status not in ('live', 'pending') then raise exception 'Tin này đang có người giữ hoặc đã xong, nhắn Chợ Bida để đổi'; end if;
+  update public.cues set status = p_status, sold_at = case when p_status = 'sold' then now() else sold_at end where id = c.id;
+  return 'ok';
+end $$;
+revoke all on function public.seller_set_status(text, text) from public;
+grant execute on function public.seller_set_status(text, text) to authenticated;
+
+-- Người bán sửa được cả tin đang bán hoặc đã gỡ: sửa xong tin quay về Chờ duyệt
+drop policy if exists cues_seller_upd on public.cues;
+create policy cues_seller_upd on public.cues for update to authenticated
+  using (seller_id = auth.uid() and status in ('pending', 'rejected', 'live', 'hidden'))
+  with check (seller_id = auth.uid() and status = 'pending' and verified = false and is_new = false and point is null);
+
 -- Xem công khai: thêm mã người bán (CB-XXXXX), vẫn không có tên, số điện thoại
 drop view if exists public.cues_public;
 create view public.cues_public with (security_invoker = false) as
   select c.id, c.code, c.name, c.kind, c.brand, c.shaft, c.weight, c.condition, c.description, c.price, c.area, c.province,
          c.lat, c.lng, c.photos, c.video_url, c.verified, c.check_note, c.allow_direct, c.allow_safe, c.status,
          c.sold_price, c.sold_at, c.created_at, c.is_new, c.tip_mm, c.joint, c.bought_year, c.defects, c.point,
-         c.new_price, p.alias as seller_alias
+         c.new_price, c.prev_price, c.price_cut_at, p.alias as seller_alias
   from public.cues c left join public.profiles p on p.user_id = c.seller_id
   where c.status in ('live', 'reserved', 'sold');
 grant select on public.cues_public to anon, authenticated;

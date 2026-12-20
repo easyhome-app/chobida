@@ -8,9 +8,9 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261221b">
-<link rel="stylesheet" href="/assets/home.css?v=20261221b">
-<link rel="stylesheet" href="/assets/shop.css?v=20261221b">
+<link rel="stylesheet" href="/assets/app.css?v=20261221c">
+<link rel="stylesheet" href="/assets/home.css?v=20261221c">
+<link rel="stylesheet" href="/assets/shop.css?v=20261221c">
 <style>
 .sell{max-width:760px!important;padding-top:28px!important;padding-bottom:40px!important}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 22px}
@@ -51,6 +51,9 @@
 .pick{display:inline-flex;height:44px;align-items:center;margin:0;cursor:pointer}
 .chk2{display:flex;gap:8px;align-items:center;font-weight:500;font-size:14px;margin-top:12px}.chk2 input{width:auto;margin:0}
 @media(max-width:560px){.pics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pills2{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pill2{border:1px solid #DCD7CA;background:#fff;border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}.pill2:hover{border-color:#0E4D3A}
+.cutrow{display:flex;gap:8px}.cutrow input{flex:1;height:42px}.cutrow .btn{height:42px;padding:0 16px}.cutbox{margin-top:6px;padding:10px;border-radius:12px;background:#FBFAF6;border:1px solid #EEEAE0}
+.mrow{align-items:start}
 </style>
 </head>
 <body class="home">
@@ -168,10 +171,10 @@
 </main>
 <datalist id="provs"><option>Huế</option><option>Đà Nẵng</option><option>Quảng Trị</option><option>Quảng Bình</option><option>Quảng Nam</option><option>Quảng Ngãi</option><option>Hà Tĩnh</option><option>Nghệ An</option><option>Bình Định</option><option>Gia Lai</option><option>Khánh Hòa</option><option>Hà Nội</option><option>TP Hồ Chí Minh</option></datalist>
 
-<script src="/assets/config.js?v=20261221b"></script>
-<script src="/assets/supabase.js?v=20261221b"></script>
-<script src="/assets/common.js?v=20261221b"></script>
-<script src="/assets/rate.js?v=20261221b"></script>
+<script src="/assets/config.js?v=20261221c"></script>
+<script src="/assets/supabase.js?v=20261221c"></script>
+<script src="/assets/common.js?v=20261221c"></script>
+<script src="/assets/rate.js?v=20261221c"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id);};
@@ -233,9 +236,11 @@
     mineData=r.data||[];
     $('mine').innerHTML=mineData.length?mineData.map(function(c){
       var img=c.photos&&c.photos[0]?'<img src="'+CB.esc(c.photos[0])+'" alt="">':'<div class="ni"></div>';
-      var act=c.status==='live'?'<a href="/co/?ma='+c.code+'" target="_blank">Xem trên chợ</a>':(c.status==='pending'||c.status==='rejected')?'<a href="#" data-edit="'+c.id+'">Sửa</a> · <a href="#" data-del="'+c.id+'">Xóa</a>':'';
+      var act=c.status==='live'?'<a href="/co/?ma='+c.code+'" target="_blank">Xem trên chợ</a> · <a href="#" data-cut="'+c.id+'"><b>Giảm giá</b></a> · <a href="#" data-edit="'+c.id+'">Sửa tin</a> · <a href="#" data-sold="'+c.code+'">Đã bán</a> · <a href="#" data-hide="'+c.code+'">Gỡ tin</a>'
+        :(c.status==='pending'||c.status==='rejected')?'<a href="#" data-edit="'+c.id+'">Sửa</a> · <a href="#" data-del="'+c.id+'">Xóa</a>'
+        :c.status==='hidden'?'<a href="#" data-edit="'+c.id+'">Sửa và đăng lại</a> · <a href="#" data-del="'+c.id+'">Xóa</a>':'';
       return '<div class="mrow">'+img+'<div style="min-width:0"><b>'+CB.esc(c.name)+'</b><div class="hint">'+CB.vnd(c.price)+' · Mã '+CB.esc(c.code)+'</div>'+
-        (c.status==='rejected'&&c.reject_note?'<div class="hint" style="color:#B42318">Lý do: '+CB.esc(c.reject_note)+'</div>':'')+'<div class="hint">'+act+'</div></div><span class="st '+c.status+'">'+(ST[c.status]||c.status)+'</span></div>';
+        (CB.cut(c)?'<div class="hint" style="color:#B42318">Đã giảm từ '+CB.vnd(c.prev_price)+'</div>':'')+'<div class="cutbox hide" id="cut-'+c.id+'"></div>'+(c.status==='rejected'&&c.reject_note?'<div class="hint" style="color:#B42318">Lý do: '+CB.esc(c.reject_note)+'</div>':'')+'<div class="hint">'+act+'</div></div><span class="st '+c.status+'">'+(ST[c.status]||c.status)+'</span></div>';
     }).join(''):'<p class="card2" style="text-align:center">Bạn chưa có tin nào. Bấm <b>Đăng tin mới</b> để bắt đầu.</p>';
   }
   var OST={'new':'Mới đặt',confirmed:'Đã xác nhận',paid:'Khách đã trả tiền',inspecting:'Đang kiểm tra',approved:'Đạt kiểm tra',shipping:'Đang giao',delivered:'Khách đã nhận',disputed:'Đang khiếu nại',done:'Hoàn tất',cancelled:'Đã hủy',refunded:'Đã hoàn tiền'};
@@ -251,9 +256,21 @@
     document.querySelectorAll('[data-rate]').forEach(function(el){ var o=r.data[+el.dataset.rate];
       RATE.bind(el,async function(s,tg,c){ var x=await sb.rpc('rate_buyer',{p_code:o.code,p_stars:s,p_tags:tg,p_comment:c||null}); if(x.error) throw x.error; loadSales(); }); });
   }
+  async function rpcErr(r){ if(!r.error) return false; var m=r.error.message||''; alert(/function|schema cache/i.test(m)?'Chức năng này đang được Chợ Bida cập nhật, bạn thử lại sau nhé.':m); return true; }
   $('mine').addEventListener('click',async function(e){
-    var ed=e.target.closest('[data-edit]'), dl=e.target.closest('[data-del]');
-    if(ed){ e.preventDefault(); openForm(mineData.filter(function(c){return c.id===ed.dataset.edit;})[0]); }
+    var ed=e.target.closest('[data-edit]'), dl=e.target.closest('[data-del]'), ct=e.target.closest('[data-cut]'), so=e.target.closest('[data-sold]'), hi=e.target.closest('[data-hide]'), go=e.target.closest('[data-go]');
+    if(ct){ e.preventDefault(); var c=mineData.filter(function(x){return x.id===ct.dataset.cut;})[0], box=$('cut-'+c.id);
+      var opts=[5,10,15,20].map(function(p){ var v=Math.round(c.price*(1-p/100)/50000)*50000; return v<c.price?'<button type="button" class="pill2" data-v="'+v+'">-'+p+'% · '+CB.vnd(v)+'</button>':''; }).join('');
+      box.innerHTML='<div class="hint">Giá mới lên chợ ngay, không cần chờ duyệt. Tin sẽ có nhãn "Giảm giá".</div><div class="pills2">'+opts+'</div><div class="cutrow"><input inputmode="numeric" placeholder="Hoặc nhập giá" class="cutin"><button type="button" class="btn" data-go="'+c.code+'">Giảm</button></div>';
+      box.classList.toggle('hide');
+      box.querySelectorAll('.pill2').forEach(function(b){ b.onclick=function(){ box.querySelector('.cutin').value=CB.vnd(+b.dataset.v).replace('đ',''); }; }); return; }
+    if(go){ e.preventDefault(); var v=num(go.closest('.cutbox').querySelector('.cutin').value); if(!v){ alert('Nhập giá mới'); return; }
+      if(!confirm('Giảm giá còn '+CB.vnd(v)+'?')) return; if(await rpcErr(await sb.rpc('seller_cut_price',{p_code:go.dataset.go,p_price:v}))) return; loadMine(); return; }
+    if(so){ e.preventDefault(); if(!confirm('Báo món này đã bán (ngoài Chợ Bida)? Tin sẽ chuyển sang Đã bán.')) return; if(await rpcErr(await sb.rpc('seller_set_status',{p_code:so.dataset.sold,p_status:'sold'}))) return; loadMine(); return; }
+    if(hi){ e.preventDefault(); if(!confirm('Gỡ tin khỏi chợ? Sau này bạn có thể sửa và đăng lại.')) return; if(await rpcErr(await sb.rpc('seller_set_status',{p_code:hi.dataset.hide,p_status:'hidden'}))) return; loadMine(); return; }
+    if(ed){ e.preventDefault(); var ce=mineData.filter(function(c){return c.id===ed.dataset.edit;})[0];
+      if(ce.status==='live' && !confirm('Sửa tin thì tin sẽ tạm ẩn đến khi Chợ Bida duyệt lại (thường trong ngày).\nNếu chỉ muốn giảm giá, bấm "Giảm giá" để lên ngay.\n\nVẫn sửa tin?')) return;
+      openForm(ce); }
     if(dl){ e.preventDefault(); if(!confirm('Xóa tin này?')) return; await sb.from('cues').delete().eq('id',dl.dataset.del); loadMine(); }
   });
 

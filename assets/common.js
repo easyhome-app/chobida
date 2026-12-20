@@ -77,6 +77,8 @@
       c.toBlob(ok,'image/jpeg',max<1000?0.78:0.82); }; im.src=URL.createObjectURL(f); }); }
   // Giá đồ lướt: giá bán + giá mới gạch ngang + % rẻ hơn
   function off(c){ return (!c.is_new && c.new_price && c.price && c.new_price>c.price)?Math.round((1-c.price/c.new_price)*100):0; }
-  function priceOld(c){ var o=off(c); return o?'<span class="pold"><s>'+vnd(c.new_price)+'</s><b>-'+o+'%</b></span>':''; }
-  window.CB = { C:C, live:live, sb:sb, KIND:KIND, BRANDS:BRANDS, vnd:vnd, esc:esc, km:km, kmText:kmText, listCues:listCues, getCue:getCue, sendRequest:sendRequest, zaloLink:zaloLink, isAcc:isAcc, cart:cart, saveCart:saveCart, addCart:addCart, badge:badge, digits:digits, placeOrder:placeOrder, trackOrder:trackOrder, qr:qr, photo:photo, off:off, priceOld:priceOld };
+  function cut(c){ return (c.price_cut_at && c.prev_price>c.price && (Date.now()-new Date(c.price_cut_at))<14*864e5)?Math.round((1-c.price/c.prev_price)*100):0; }
+  function priceOld(c){ var o=off(c), k=cut(c);
+    return (o?'<span class="pold"><s>'+vnd(c.new_price)+'</s><b>-'+o+'%</b></span>':'')+(k?'<span class="pcut">Vừa giảm '+k+'% (từ '+vnd(c.prev_price)+')</span>':''); }
+  window.CB = { C:C, live:live, sb:sb, KIND:KIND, BRANDS:BRANDS, vnd:vnd, esc:esc, km:km, kmText:kmText, listCues:listCues, getCue:getCue, sendRequest:sendRequest, zaloLink:zaloLink, isAcc:isAcc, cart:cart, saveCart:saveCart, addCart:addCart, badge:badge, digits:digits, placeOrder:placeOrder, trackOrder:trackOrder, qr:qr, photo:photo, off:off, cut:cut, priceOld:priceOld };
 })();
