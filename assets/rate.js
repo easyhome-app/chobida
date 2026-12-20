@@ -8,16 +8,20 @@
   function month(d){ d=new Date(d); return (d.getMonth()+1)+'/'+d.getFullYear(); }
   function day(d){ return new Date(d).toLocaleDateString('vi-VN'); }
   function review(r, who){ return '<div class="rv">'+stars(r.stars)+(r.tags&&r.tags.length?' <span class="rv-tags">'+r.tags.map(function(t){return '<em>'+esc(t)+'</em>';}).join('')+'</span>':'')+
-      (r.comment?'<p>'+esc(r.comment)+'</p>':'')+'<small>'+(who||('Khách '+esc(r.buyer)))+(r.item?' · mua '+esc(r.item):'')+' · '+day(r.created_at)+'</small></div>'; }
-  function repBox(rep){
+      (r.comment?'<p>'+esc(r.comment)+'</p>':r.hidden?'<p class="rv-hid">Lời nhận xét đã được Chợ Bida ẩn vì vi phạm quy định. Số sao vẫn được tính.</p>':'')+'<small>'+(who||('Khách '+esc(r.buyer)))+(r.item?' · mua '+esc(r.item):'')+' · '+day(r.created_at)+'</small></div>'; }
+  function repBox(rep, opts){
     if(!rep) return '';
     var top='<div class="rep-hd"><span class="rep-av">'+esc(rep.alias.slice(3,5))+'</span><div><b>Người bán '+esc(rep.alias)+'</b><div class="rep-meta">'+
       (rep.n?stars(rep.avg)+' <b>'+String(rep.avg).replace('.',',')+'</b> · '+rep.n+' đánh giá':'<span class="rep-new">Người bán mới</span>')+
       ' · Đã bán '+rep.sold+' · Tham gia '+month(rep.since)+'</div></div></div>';
     var note='<p class="rep-note">Tên thật và số điện thoại của người bán, người mua đều được Chợ Bida giữ kín. Chỉ người đã mua qua Chợ Bida mới đánh giá được.</p>';
-    var list=rep.reviews&&rep.reviews.length?rep.reviews.slice(0,5).map(function(r){return review(r);}).join(''):'<p class="rep-note">Chưa có đánh giá. Mua qua Chợ Bida để được giữ tiền đến khi bạn hài lòng.</p>';
-    return '<div class="rep card2">'+top+note+list+'</div>';
+    var list=rep.reviews&&rep.reviews.length?rep.reviews.slice(0,(opts&&opts.all)?50:5).map(function(r){return review(r);}).join(''):'<p class="rep-note">Chưa có đánh giá. Mua qua Chợ Bida để được giữ tiền đến khi bạn hài lòng.</p>';
+    var more=opts&&opts.link?'<a class="btn line rep-link" href="/nguoi-ban/?ma='+encodeURIComponent(rep.alias)+'">Xem trang người bán'+(rep.live>1?' và '+(rep.live-1)+' món khác':'')+'</a>':'';
+    return '<div class="rep card2">'+top+note+list+more+'</div>';
   }
+  function dist(rep){ if(!rep||!rep.n) return ''; var d=rep.dist||{}; var h='';
+    for(var i=5;i>=1;i--){ var n=d[i]||0, w=Math.round(n*100/rep.n); h+='<div class="dist"><span>'+i+' ★</span><i><b style="width:'+w+'%"></b></i><span>'+n+'</span></div>'; }
+    return '<div class="dists">'+h+'</div>'; }
   async function rep(alias){ if(!CB.live||!alias) return null; var r=await CB.sb.rpc('seller_rep',{p_alias:alias}); return r.error?null:r.data; }
   // Ô chấm sao: trả về HTML, gắn sự kiện bằng bind(root, onSend)
   function form(tags, title){ return '<div class="rate-f"><b>'+esc(title)+'</b><div class="star-in" role="radiogroup">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-s="'+i+'" aria-label="'+i+' sao">★</button>';}).join('')+'</div>'+
@@ -32,5 +36,5 @@
       if(CONTACT.test(c)){ err.textContent='Nhận xét không ghi số điện thoại, Zalo, Facebook hay link.'; return; }
       this.disabled=true; try{ await onSend(s,tg,c); }catch(e){ err.textContent=(e&&e.message)||'Chưa gửi được'; this.disabled=false; } };
   }
-  window.RATE={TAGS_SELLER:TAGS_SELLER,TAGS_BUYER:TAGS_BUYER,CONTACT:CONTACT,stars:stars,review:review,repBox:repBox,rep:rep,form:form,bind:bind};
+  window.RATE={dist:dist,TAGS_SELLER:TAGS_SELLER,TAGS_BUYER:TAGS_BUYER,CONTACT:CONTACT,stars:stars,review:review,repBox:repBox,rep:rep,form:form,bind:bind};
 })();

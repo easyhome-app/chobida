@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Quản lý | Chợ Bida</title>
 <link rel="icon" href="/favicon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=20261220c">
+<link rel="stylesheet" href="/assets/app.css?v=20261220d">
 <style>.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:var(--soft)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sm{height:38px;font-size:13px;padding:0 10px;border-radius:10px}.pv{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pv img{width:64px;height:64px;object-fit:cover;border-radius:8px}</style>
 </head>
@@ -47,10 +47,10 @@
     <div class="hide" id="v-rv"></div>
   </div>
 </main>
-<script src="/assets/config.js?v=20261220c"></script>
-<script src="/assets/supabase.js?v=20261220c"></script>
-<script src="/assets/common.js?v=20261220c"></script>
-<script src="/assets/flow.js?v=20261220c"></script>
+<script src="/assets/config.js?v=20261220d"></script>
+<script src="/assets/supabase.js?v=20261220d"></script>
+<script src="/assets/common.js?v=20261220d"></script>
+<script src="/assets/flow.js?v=20261220d"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
@@ -75,7 +75,7 @@
   function num(v){ v=String(v||'').replace(/[^0-9]/g,''); return v?parseInt(v,10):null; }
   $('v-add').onsubmit=async function(e){ e.preventDefault(); var b=$('save'); b.disabled=true; $('serr').textContent='Đang tải ảnh...';
     try{ var urls=[];
-      for(var i=0;i<files.length;i++){ var blob=await shrink(files[i]), path=new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.jpg';
+      for(var i=0;i<files.length;i++){ var blob=await CB.photo(files[i]), path=new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.jpg';
         var up=await sb.storage.from('anh-co').upload(path,blob,{contentType:'image/jpeg'}); if(up.error) throw up.error;
         urls.push(sb.storage.from('anh-co').getPublicUrl(path).data.publicUrl); }
       var row={ name:$('nm').value.trim(), kind:$('kd').value, brand:brandName($('br').value), is_new:isNew, price:num($('pr').value), shaft:$('sh').value||null, weight:$('wt').value||null, condition:$('cd').value||null,
@@ -163,7 +163,7 @@
       return '<div class="box" style="margin-bottom:10px'+(x.hidden?';opacity:.55':'')+'"><b>'+(x.dir==='b2s'?'Khách '+CB.esc(x.buyer_key)+' chấm người bán '+CB.esc(s.alias||''):'Người bán '+CB.esc(s.alias||'')+' chấm khách '+CB.esc(x.buyer_key))+'</b> · '+'★'.repeat(x.stars)+
         '<div class="meta">'+CB.esc(x.cue_name||'')+' · '+new Date(x.created_at).toLocaleString('vi-VN')+' · người bán thật: '+CB.esc(s.full_name||'')+'</div>'+
         (x.tags&&x.tags.length?'<div class="meta">'+CB.esc(x.tags.join(', '))+'</div>':'')+(x.comment?'<div>'+CB.esc(x.comment)+'</div>':'')+
-        '<button class="btn alt sm" style="margin-top:6px" data-rvh="'+x.id+'" data-h="'+(x.hidden?0:1)+'">'+(x.hidden?'Hiện lại':'Ẩn (vi phạm)')+'</button></div>'; }).join(''):'<p class="box">Chưa có đánh giá nào.</p>';
+        '<div class="meta">Số sao luôn được giữ và tính điểm, không xóa được.</div><button class="btn alt sm" style="margin-top:6px" data-rvh="'+x.id+'" data-h="'+(x.hidden?0:1)+'">'+(x.hidden?'Hiện lại lời nhận xét':'Ẩn lời nhận xét (vi phạm)')+'</button></div>'; }).join(''):'<p class="box">Chưa có đánh giá nào.</p>';
   }
   document.addEventListener('click',async function(e){ var h=e.target.closest('[data-rvh]'); if(!h) return;
     var x=await sb.from('reviews').update({hidden:h.dataset.h==='1'}).eq('id',h.dataset.rvh); if(x.error) alert(x.error.message); loadRv(); });

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trang người bán | Chợ Bida</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css?v=20261220d"><link rel="stylesheet" href="/assets/home.css?v=20261220d"><link rel="stylesheet" href="/assets/shop.css?v=20261220d">
+<meta name="robots" content="noindex">
+</head>
+<body class="home">
+<header class="hd">
+  <div class="wrap hd-in">
+    <a class="logo" href="/" aria-label="Chợ Bida, trang chủ"><img src="/assets/logo-toi.svg" alt="Chợ Bida"></a>
+    <form class="hd-search" action="/" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input name="q" type="search" aria-label="Tìm cơ" placeholder="Tìm hãng, mẫu, mã cơ" autocomplete="off">
+    </form>
+    <nav class="hd-nav">
+      <a class="hd-hide-m" href="/?tinh-trang=moi#shop">Hàng mới</a>
+      <a class="hd-hide-m" href="/?tinh-trang=cu#shop">Cơ lướt</a>
+      <a class="hd-hide-m" href="/test-co/">Test cơ</a>
+      <a class="hd-cart" href="/gio-hang/" aria-label="Giỏ hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><span class="hide" data-cart-n>0</span></a>
+      <a class="hd-cta" href="/dang-ban/">Đăng bán</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap pg" id="main">
+  <p class="note" id="msg">Đang tải...</p>
+  <div class="sp-hd hide" id="page">
+    <div id="rep"></div>
+    <div>
+      <h2 style="margin:0 0 10px;font-size:20px" id="lt">Đang bán</h2>
+      <div class="pgrid" id="grid"></div>
+      <h2 style="margin:22px 0 10px;font-size:20px" class="hide" id="st">Đã bán</h2>
+      <div class="pgrid" id="sold"></div>
+    </div>
+  </div>
+</main>
+<footer class="ft2"><div class="wrap ft2-in">
+  <div><b>Chợ Bida</b><span>Chợ cơ bida miền Trung · chobida.vn<br>Điểm Huế: 08 Tôn Thất Dương Kỵ · 9:00–21:00</span></div>
+  <div><a href="/?tinh-trang=moi#shop">Hàng mới chính hãng</a><a href="/?tinh-trang=cu#shop">Chợ cơ lướt</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a></div>
+</div></footer>
+
+<script src="/assets/config.js?v=20261220d"></script>
+<script src="/assets/supabase.js?v=20261220d"></script>
+<script src="/assets/common.js?v=20261220d"></script>
+<script src="/assets/rate.js?v=20261220d"></script>
+<script>
+(function(){ var $=function(i){return document.getElementById(i);};
+  var ma=(new URLSearchParams(location.search).get('ma')||'').toUpperCase().trim();
+  function card(c){ var p0=c.photos&&c.photos[0], th=p0&&/\/anh-co\/u\//.test(p0)?p0.replace(/\.jpg$/,'_t.jpg'):p0;
+    var img=p0?'<img loading="lazy" src="'+CB.esc(th)+'"'+(th!==p0?' onerror="this.onerror=null;this.src=\''+CB.esc(p0)+'\'"':'')+' alt="'+CB.esc(c.name)+'">':'<div class="noimg">Chợ Bida</div>';
+    var tag=c.point?'<span class="tag ok">Tại Điểm Chợ Bida</span>':c.verified?'<span class="tag ok">Kiểm tra qua video</span>':'<span class="tag">Chưa kiểm tra</span>';
+    return '<a class="pcard'+(c.status==='sold'?' is-sold':'')+'" href="/co/?ma='+encodeURIComponent(c.code)+'"><div class="pimg">'+img+'<div class="tags">'+(c.status==='sold'?'<span class="tag sold">Đã bán</span>':c.status==='reserved'?'<span class="tag sold">Có người giữ</span>':tag)+'</div></div>'+
+      '<div class="pbody"><span class="pbrand">'+CB.esc(c.brand||CB.KIND[c.kind]||'')+'</span><h3>'+CB.esc(c.name)+'</h3><div class="pprice">'+CB.vnd(c.status==='sold'&&c.sold_price?c.sold_price:c.price)+'</div><div class="psub">'+CB.esc(c.area||'')+'</div></div></a>'; }
+  if(!/^CB-[0-9A-F]{5}$/.test(ma)){ $('msg').textContent='Không tìm thấy người bán.'; return; }
+  document.title='Người bán '+ma+' | Chợ Bida';
+  Promise.all([RATE.rep(ma), CB.live?CB.sb.from('cues_public').select('*').eq('seller_alias',ma).order('created_at',{ascending:false}).limit(200):{data:[]}]).then(function(x){
+    var rep=x[0], items=(x[1]&&x[1].data)||[];
+    if(!rep){ $('msg').textContent='Không tìm thấy người bán.'; return; }
+    $('msg').classList.add('hide'); $('page').classList.remove('hide');
+    $('rep').innerHTML=RATE.repBox(rep,{all:true}).replace('<p class="rep-note">',RATE.dist(rep)+'<p class="rep-note">');
+    var on=items.filter(function(c){return c.status!=='sold';}), sold=items.filter(function(c){return c.status==='sold';});
+    $('lt').textContent='Đang bán ('+on.length+')';
+    $('grid').innerHTML=on.length?on.map(card).join(''):'<p class="card2" style="grid-column:1/-1">Người bán này hiện chưa có món nào đang bán.</p>';
+    if(sold.length){ $('st').classList.remove('hide'); $('st').textContent='Đã bán ('+sold.length+')'; $('sold').innerHTML=sold.map(card).join(''); }
+  }).catch(function(){ $('msg').textContent='Không tải được, thử lại sau.'; });
+})();
+</script>
+</body>
+</html>

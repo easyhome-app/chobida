@@ -63,5 +63,17 @@
     var r = await sb.rpc('track_order', { p_code:code, p_phone:phone }); if(r.error) throw r.error; return r.data;
   }
   function qr(amount, memo){ var k=C.bank; return 'https://img.vietqr.io/image/'+k.bin+'-'+k.account+'-compact2.png?amount='+amount+'&addInfo='+encodeURIComponent(memo)+'&accountName='+encodeURIComponent(k.holder); }
-  window.CB = { C:C, live:live, sb:sb, KIND:KIND, BRANDS:BRANDS, vnd:vnd, esc:esc, km:km, kmText:kmText, listCues:listCues, getCue:getCue, sendRequest:sendRequest, zaloLink:zaloLink, isAcc:isAcc, cart:cart, saveCart:saveCart, addCart:addCart, badge:badge, digits:digits, placeOrder:placeOrder, trackOrder:trackOrder, qr:qr };
+
+  // Thu nhỏ ảnh và gắn logo Chợ Bida ở góc dưới phải (xóa luôn thông tin vị trí trong ảnh)
+  var _logo=null;
+  function logoImg(){ if(_logo) return _logo; _logo=new Promise(function(ok){ var im=new Image(); im.onload=function(){ ok(im); }; im.onerror=function(){ ok(null); }; im.src='/assets/logo-toi.svg'; }); return _logo; }
+  async function photo(f, max){ max=max||1600; var lg=await logoImg();
+    return new Promise(function(ok){ var im=new Image(); im.onload=function(){ var s=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement('canvas');
+      c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); var x=c.getContext('2d'); x.drawImage(im,0,0,c.width,c.height);
+      if(lg){ var w=Math.round(Math.max(110,Math.min(c.width,c.height)*0.24)), h=Math.round(w*248/928), pad=Math.round(h*0.28), m=Math.round(Math.min(c.width,c.height)*0.03);
+        var bx=c.width-w-pad*2-m, by=c.height-h-pad*2-m, r=(h+pad*2)/2;
+        x.globalAlpha=.55; x.fillStyle='#0B3F30'; x.beginPath(); x.moveTo(bx+r,by); x.arcTo(bx+w+pad*2,by,bx+w+pad*2,by+h+pad*2,r); x.arcTo(bx+w+pad*2,by+h+pad*2,bx,by+h+pad*2,r); x.arcTo(bx,by+h+pad*2,bx,by,r); x.arcTo(bx,by,bx+w+pad*2,by,r); x.closePath(); x.fill();
+        x.globalAlpha=.92; x.drawImage(lg,bx+pad,by+pad,w,h); x.globalAlpha=1; }
+      c.toBlob(ok,'image/jpeg',max<1000?0.78:0.82); }; im.src=URL.createObjectURL(f); }); }
+  window.CB = { C:C, live:live, sb:sb, KIND:KIND, BRANDS:BRANDS, vnd:vnd, esc:esc, km:km, kmText:kmText, listCues:listCues, getCue:getCue, sendRequest:sendRequest, zaloLink:zaloLink, isAcc:isAcc, cart:cart, saveCart:saveCart, addCart:addCart, badge:badge, digits:digits, placeOrder:placeOrder, trackOrder:trackOrder, qr:qr, photo:photo };
 })();

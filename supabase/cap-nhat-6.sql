@@ -48,7 +48,7 @@ create table if not exists public.reviews (
   stars int not null check (stars between 1 and 5),
   tags text[] not null default '{}',
   comment text check (char_length(comment) <= 300),
-  hidden boolean not null default false,          -- Chợ Bida ẩn đánh giá vi phạm (chửi bới, lộ thông tin)
+  hidden boolean not null default false,          -- Chợ Bida chỉ ẩn LỜI nhận xét vi phạm, số sao vẫn tính
   created_at timestamptz not null default now(),
   unique (order_id, dir)
 );
@@ -56,7 +56,26 @@ create index if not exists reviews_seller_idx on public.reviews (seller_id, dir)
 create index if not exists reviews_buyer_idx on public.reviews (buyer_key, dir);
 alter table public.reviews enable row level security;
 drop policy if exists reviews_staff on public.reviews;
-create policy reviews_staff on public.reviews for all to authenticated using (public.is_staff()) with check (public.is_staff());
+drop policy if exists reviews_staff_sel on public.reviews;
+drop policy if exists reviews_staff_upd on public.reviews;
+create policy reviews_staff_sel on public.reviews for select to authenticated using (public.is_staff());
+create policy reviews_staff_upd on public.reviews for update to authenticated using (public.is_staff()) with check (public.is_staff());
+
+-- Điểm đánh giá cố định mãi: không ai xóa hay sửa số sao được (kể cả Chợ Bida), chỉ được ẩn lời nhận xét
+create or replace function public.reviews_lock() returns trigger
+language plpgsql as $$
+begin
+  if tg_op = 'DELETE' then raise exception 'Đánh giá không xóa được'; end if;
+  if new.stars <> old.stars or new.dir <> old.dir or new.order_id <> old.order_id
+     or new.seller_id is distinct from old.seller_id or new.buyer_key is distinct from old.buyer_key
+     or new.tags <> old.tags or new.comment is distinct from old.comment or new.created_at <> old.created_at then
+    raise exception 'Chỉ được ẩn hoặc hiện lời nhận xét, không sửa được đánh giá';
+  end if;
+  return new;
+end $$;
+drop trigger if exists reviews_lock on public.reviews;
+create trigger reviews_lock before update or delete on public.reviews
+  for each row execute function public.reviews_lock();
 
 -- Che số điện thoại, link Zalo/Facebook trong lời nhận xét
 create or replace function public.mask_contact(t text) returns text
@@ -114,8 +133,8 @@ language sql stable security definer set search_path = public as $$
            'buyer', o.buyer_key, 'created_at', o.created_at, 'payout_at', o.payout_at,
            'payout_amount', o.payout_amount,
            'rated', exists (select 1 from public.reviews r where r.order_id = o.id and r.dir = 's2b'),
-           'got', (select jsonb_build_object('stars', r.stars, 'tags', r.tags, 'comment', r.comment)
-                   from public.reviews r where r.order_id = o.id and r.dir = 'b2s' and not r.hidden))
+           'got', (select jsonb_build_object('stars', r.stars, 'tags', r.tags, 'comment', case when r.hidden then null else r.comment end)
+                   from public.reviews r where r.order_id = o.id and r.dir = 'b2s'))
          order by o.created_at desc), '[]'::jsonb)
   from public.orders o where o.seller_id = auth.uid() and auth.uid() is not null;
 $$;
@@ -131,12 +150,15 @@ language sql stable security definer set search_path = public as $$
     'blocked', p.blocked,
     'sold', (select count(*) from public.cues c where c.seller_id = p.user_id and c.status = 'sold'),
     'live', (select count(*) from public.cues c where c.seller_id = p.user_id and c.status = 'live'),
-    'n', (select count(*) from public.reviews r where r.seller_id = p.user_id and r.dir = 'b2s' and not r.hidden),
-    'avg', (select round(avg(stars)::numeric, 1) from public.reviews r where r.seller_id = p.user_id and r.dir = 'b2s' and not r.hidden),
+    'n', (select count(*) from public.reviews r where r.seller_id = p.user_id and r.dir = 'b2s'),
+    'avg', (select round(avg(stars)::numeric, 1) from public.reviews r where r.seller_id = p.user_id and r.dir = 'b2s'),
+    'dist', (select jsonb_object_agg(stars, n) from (select stars, count(*) n from public.reviews r
+             where r.seller_id = p.user_id and r.dir = 'b2s' group by stars) d),
     'reviews', coalesce((select jsonb_agg(x) from (
-        select r.stars, r.tags, r.comment, r.buyer_key as buyer, r.cue_name as item, r.created_at
-        from public.reviews r where r.seller_id = p.user_id and r.dir = 'b2s' and not r.hidden
-        order by r.created_at desc limit 20) x), '[]'::jsonb))
+        select r.stars, r.tags, case when r.hidden then null else r.comment end as comment, r.hidden,
+               r.buyer_key as buyer, r.cue_name as item, r.created_at
+        from public.reviews r where r.seller_id = p.user_id and r.dir = 'b2s'
+        order by r.created_at desc limit 50) x), '[]'::jsonb))
   from public.profiles p where p.alias = upper(trim(p_alias));
 $$;
 revoke all on function public.seller_rep(text) from public;
