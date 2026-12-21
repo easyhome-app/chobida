@@ -8,9 +8,9 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261221e">
-<link rel="stylesheet" href="/assets/home.css?v=20261221e">
-<link rel="stylesheet" href="/assets/shop.css?v=20261221e">
+<link rel="stylesheet" href="/assets/app.css?v=20261221f">
+<link rel="stylesheet" href="/assets/home.css?v=20261221f">
+<link rel="stylesheet" href="/assets/shop.css?v=20261221f">
 <style>
 .sell{max-width:760px!important;padding-top:28px!important;padding-bottom:40px!important}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 22px}
@@ -156,7 +156,7 @@
       <button type="button" class="btn alt" style="height:40px;font-size:14px;margin-top:10px" id="geo">Dùng vị trí của tôi (làm tròn khoảng 1 km)</button> <span class="hint" id="geot"></span>
       <h3 style="margin:18px 0 0;font-size:15px">Cơ nằm ở đâu khi bán?</h3>
       <div class="choice">
-        <label><input type="radio" name="hold" value="seller" checked><span><b>Tôi tự giữ cơ</b><small>Tin hiện nhãn "Người bán giữ cơ". Khi có người mua, CTV Chợ Bida test trước khi giao.</small></span></label>
+        <label><input type="radio" name="hold" value="seller" checked><span><b>Tôi tự giữ cơ</b><small>Tin hiện nhãn "Người bán giữ cơ". Khi có người mua, thợ test Chợ Bida kiểm tra trước khi giao.</small></span></label>
         <label><input type="radio" name="hold" value="point"><span><b>Mang cơ đến Điểm Chợ Bida</b><small>Chợ Bida test, chụp lại ảnh đẹp và giữ cơ giúp bạn. Tin có nhãn "Đã test tại Điểm Chợ Bida", bán nhanh hơn. Hiện có ở Huế.</small></span></label>
       </div>
       <h3 style="margin:18px 0 0;font-size:15px">Người mua được chọn</h3>
@@ -171,10 +171,20 @@
 </main>
 <datalist id="provs"><option>Huế</option><option>Đà Nẵng</option><option>Quảng Trị</option><option>Quảng Bình</option><option>Quảng Nam</option><option>Quảng Ngãi</option><option>Hà Tĩnh</option><option>Nghệ An</option><option>Bình Định</option><option>Gia Lai</option><option>Khánh Hòa</option><option>Hà Nội</option><option>TP Hồ Chí Minh</option></datalist>
 
-<script src="/assets/config.js?v=20261221e"></script>
-<script src="/assets/supabase.js?v=20261221e"></script>
-<script src="/assets/common.js?v=20261221e"></script>
-<script src="/assets/rate.js?v=20261221e"></script>
+<footer class="fx"><div class="wrap">
+  <div class="fx-top">
+    <div class="fx-brand"><img src="/assets/logo-toi.svg" alt="Chợ Bida" width="120" height="30"><p>Chợ cơ bida lướt và phụ kiện lướt miền Trung. Chợ Bida giữ tiền, người mua nhận đồ ưng ý mới thanh toán cho người bán.</p><a class="fx-zalo" href="https://zalo.me/0789466686" target="_blank" rel="noopener">Chat Zalo Chợ Bida</a></div>
+    <nav class="fx-col"><b>Mua</b><a href="/#shop">Chợ cơ lướt</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a></nav>
+    <nav class="fx-col"><b>Bán và hợp tác</b><a href="/dang-ban/">Đăng bán đồ lướt</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a><a href="/ctv/">Tuyển thợ test cơ</a></nav>
+  </div>
+  <div class="fx-addr"><b>Điểm Chợ Bida Huế</b> · 08 Tôn Thất Dương Kỵ · 9:00–21:00 hằng ngày</div>
+  <div class="fx-bot">© 2026 Chợ Bida · chobida.vn</div>
+</div></footer>
+
+<script src="/assets/config.js?v=20261221f"></script>
+<script src="/assets/supabase.js?v=20261221f"></script>
+<script src="/assets/common.js?v=20261221f"></script>
+<script src="/assets/rate.js?v=20261221f"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id);};

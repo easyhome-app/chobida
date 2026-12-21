@@ -7,7 +7,7 @@
       ['Chợ Bida xác nhận và giữ món','Liên hệ người bán trong vòng 2 giờ (giờ làm việc), khóa món ở trạng thái "Có người giữ".'],
       ['Thanh toán vào Chợ Bida','Chuyển khoản toàn bộ, hoặc cọc 10% rồi trả phần còn lại khi nhận. Tiền nằm ở Chợ Bida, người bán chưa nhận.'],
       ['Chợ Bida kiểm tra cơ','Test tại Điểm Chợ Bida Huế, hoặc kiểm tra qua video call nếu người bán ở xa (cơ từ 10 triệu: gửi về Điểm Huế test nếu bạn muốn). Bạn nhận video và phiếu test. Không đạt thì hoàn 100%.'],
-      ['Giao hàng hoặc hẹn nhận','Đóng ống cứng giao tận nơi, hoặc nhận tại điểm hẹn có CTV Chợ Bida.'],
+      ['Giao hàng hoặc hẹn nhận','Đóng ống cứng giao tận nơi, hoặc nhận tại điểm hẹn có thợ test Chợ Bida.'],
       ['Bạn kiểm tra '+(C.holdDays||3)+' ngày','Đúng phiếu test thì bấm "Đã nhận, hài lòng". Có vấn đề thì bấm "Khiếu nại", Chợ Bida đứng ra xử lý với người bán.'],
       ['Chợ Bida chuyển tiền cho người bán','Chỉ khi bạn đã hài lòng hoặc hết '+(C.holdDays||3)+' ngày không khiếu nại.']
     ],
@@ -20,8 +20,8 @@
     ],
     test:[
       ['Đặt lịch test','Gửi thông tin cây cơ và giờ muốn test.'],
-      ['Chợ Bida xếp CTV','Chốt giờ, địa điểm và phí qua Zalo.'],
-      ['CTV test cơ','Kiểm tra tận nơi, quay video, lập phiếu test.'],
+      ['Chợ Bida xếp thợ test','Chốt giờ, địa điểm và phí qua Zalo.'],
+      ['Thợ test kiểm tra','Kiểm tra tận nơi, quay video, lập phiếu test.'],
       ['Nhận phiếu test','Bạn nhận phiếu và video, rồi trả phí test.']
     ]
   };

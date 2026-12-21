@@ -89,9 +89,9 @@
 @media(max-width:860px){.pd-left{position:static}.th{flex-basis:64px;height:64px}}
 
 /* Trang ngắn: chân trang luôn nằm dưới cùng */
-body:has(> .ft2){min-height:100vh;display:flex;flex-direction:column}
-body:has(> .ft2) > main{flex:1 0 auto;width:100%}
-body:has(> .ft2) > .ft2{flex-shrink:0}
+body:has(> .fx){min-height:100vh;display:flex;flex-direction:column}
+body:has(> .fx) > main{flex:1 0 auto;width:100%}
+body:has(> .fx) > .fx{flex-shrink:0}
 .pg-h1{margin:0 0 6px;font-size:32px;letter-spacing:-.01em}
 .pg-lead{margin:0 0 16px;color:#5B635F;font-size:15px;line-height:1.5}
 .track-f{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}

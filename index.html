@@ -11,8 +11,8 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261221e">
-<link rel="stylesheet" href="/assets/home.css?v=20261221e">
+<link rel="stylesheet" href="/assets/app.css?v=20261221f">
+<link rel="stylesheet" href="/assets/home.css?v=20261221f">
 </head>
 <body class="home">
 <header class="hd">
@@ -66,7 +66,7 @@
     </div>
   </div>
   <div class="wrap trust">
-    <div><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><b>CTV test cơ</b><span>Độ thẳng, ren, tip, hàng thật, có video</span></div>
+    <div><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><b>Thợ test cơ tận nơi</b><span>Độ thẳng, ren, tip, hàng thật, có video</span></div>
     <div><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="1.5"/><path d="M16 10h3l2 3v4h-5"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg><b>Giao toàn quốc</b><span>Đóng ống cứng, kiểm tra 3 ngày</span></div>
     <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>Chợ Bida giữ tiền</b><span>Bạn hài lòng, người bán mới nhận tiền</span></div>
   </div>
@@ -118,17 +118,19 @@
   <a class="btn amber" href="/dang-ban/">Đăng bán cơ</a>
 </section>
 
-<footer class="ft">
-  <div class="wrap ft-in">
-    <div><img src="/assets/logo-toi.svg" alt="Chợ Bida" style="height:30px"><p>Chợ cơ bida lướt và phụ kiện lướt cho người chơi miền Trung.</p></div>
-    <div><b>Mua bán</b><a href="#shop">Chợ cơ lướt</a><a href="#shop" data-kind="pk_lo">Phụ kiện lướt</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a></div>
-    <div><b>Liên hệ</b><a id="zalo3" href="#">Zalo Chợ Bida</a><span>chobida.vn</span></div>
+<footer class="fx"><div class="wrap">
+  <div class="fx-top">
+    <div class="fx-brand"><img src="/assets/logo-toi.svg" alt="Chợ Bida" width="120" height="30"><p>Chợ cơ bida lướt và phụ kiện lướt miền Trung. Chợ Bida giữ tiền, người mua nhận đồ ưng ý mới thanh toán cho người bán.</p><a class="fx-zalo" href="https://zalo.me/0789466686" target="_blank" rel="noopener">Chat Zalo Chợ Bida</a></div>
+    <nav class="fx-col"><b>Mua</b><a href="/#shop">Chợ cơ lướt</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a></nav>
+    <nav class="fx-col"><b>Bán và hợp tác</b><a href="/dang-ban/">Đăng bán đồ lướt</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a><a href="/ctv/">Tuyển thợ test cơ</a></nav>
   </div>
-</footer>
+  <div class="fx-addr"><b>Điểm Chợ Bida Huế</b> · 08 Tôn Thất Dương Kỵ · 9:00–21:00 hằng ngày</div>
+  <div class="fx-bot">© 2026 Chợ Bida · chobida.vn</div>
+</div></footer>
 
-<script src="/assets/config.js?v=20261221e"></script>
-<script src="/assets/supabase.js?v=20261221e"></script>
-<script src="/assets/common.js?v=20261221e"></script>
+<script src="/assets/config.js?v=20261221f"></script>
+<script src="/assets/supabase.js?v=20261221f"></script>
+<script src="/assets/common.js?v=20261221f"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id);};
@@ -139,8 +141,7 @@
   var PRICES=[['all','Mọi tầm giá'],['0-5','Dưới 5 triệu'],['5-10','5 đến 10 triệu'],['10-20','10 đến 20 triệu'],['20-30','20 đến 30 triệu'],['30-999','Trên 30 triệu'],['lh','Liên hệ báo giá']];
   var KINDS=[['all','Tất cả loại'],['lo','Cơ lỗ'],['pha','Phá, nhảy'],['carom','Carom'],['ngon','Ngọn rời'],['chuoi','Chuôi rời'],['pk_lo','Lơ (phấn)'],['pk_tip','Tip, đầu cơ'],['pk_bao','Bao, hộp cơ'],['pk_gang','Găng tay'],['pk_noi','Nối cơ'],['khac','Phụ kiện khác']];
   var CONDS=[['all','Tất cả'],['moi','Hàng mới'],['cu','Cơ lướt (pass lại)']];
-  ['zalo3'].forEach(function(id){ $(id).href=CB.zaloLink(); });
-
+  
   // Tên viết hoa toàn bộ thì đổi sang dạng dễ đọc, giữ nguyên mã mẫu như P3, BK, REVO
   var KEEP=/^(BK|P3|P5|SW|NW|CF|REVO|QR2|HT\d?|CHT|EB|WN|BM|LS|UPW|TS\d+|II|III|IV|LC|PRO|USA|JF|CS|SP|AM|CA|TW)$/;
   function pretty(n){

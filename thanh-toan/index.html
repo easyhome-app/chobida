@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261221e"><link rel="stylesheet" href="/assets/home.css?v=20261221e"><link rel="stylesheet" href="/assets/shop.css?v=20261221e">
+<link rel="stylesheet" href="/assets/app.css?v=20261221f"><link rel="stylesheet" href="/assets/home.css?v=20261221f"><link rel="stylesheet" href="/assets/shop.css?v=20261221f">
 <meta name="robots" content="noindex">
 </head>
 <body class="home">
@@ -42,8 +42,8 @@
         <label for="fp">Số điện thoại (Zalo)</label><input id="fp" required inputmode="tel" pattern="[0-9 +.]{9,15}" autocomplete="tel">
       <label>Cách nhận hàng</label>
       <div class="choice">
-        <label><input type="radio" name="dl" value="ship" checked><span><b>Giao tận nơi sau khi test</b><small>CTV test xong, gửi bạn video và phiếu test, bạn đồng ý thì Chợ Bida đóng ống cứng gửi đi.</small></span></label>
-        <label><input type="radio" name="dl" value="meet"><span><b>Hẹn xem tận tay</b><small>Gặp tại điểm hẹn có CTV Chợ Bida đi cùng, test trước mặt bạn. Ưng thì trả tiền vào Chợ Bida ngay tại chỗ.</small></span></label>
+        <label><input type="radio" name="dl" value="ship" checked><span><b>Giao tận nơi sau khi test</b><small>Thợ test kiểm tra xong, gửi bạn video và phiếu test, bạn đồng ý thì Chợ Bida đóng ống cứng gửi đi.</small></span></label>
+        <label><input type="radio" name="dl" value="meet"><span><b>Hẹn xem tận tay</b><small>Gặp tại điểm hẹn có thợ test Chợ Bida đi cùng, test trước mặt bạn. Ưng thì trả tiền vào Chợ Bida ngay tại chỗ.</small></span></label>
       </div>
         <div id="addrBox"><label for="fv">Tỉnh, thành</label><input id="fv" maxlength="60" placeholder="Huế" autocomplete="address-level1">
         <label for="fa">Địa chỉ nhận hàng (hoặc khu vực muốn hẹn)</label><input id="fa" maxlength="300" placeholder="Số nhà, đường, phường" autocomplete="street-address"></div>
@@ -53,21 +53,26 @@
         <label><input type="radio" name="pay" value="cod"><span><b>Cọc 10%, phần còn lại trả khi nhận</b><small>Tiền thu hộ vẫn về Chợ Bida, người bán chưa nhận.</small></span></label>
       </div>
         <label for="fo">Ghi chú</label><textarea id="fo" rows="2" maxlength="500"></textarea>
-      <div class="sum" style="margin:14px 0"><div><span>Giá món</span><b id="pr"></b></div><div><span>Test cơ bởi CTV Chợ Bida</span><span>Miễn phí</span></div><div><span>Phí dịch vụ người mua</span><span>0đ</span></div><div><span>Phí giao hàng</span><span id="shipTxt">Báo khi xác nhận</span></div><div class="tot"><span>Bạn trả</span><span id="tot"></span></div></div>
+      <div class="sum" style="margin:14px 0"><div><span>Giá món</span><b id="pr"></b></div><div><span>Test cơ bởi thợ Chợ Bida</span><span>Miễn phí</span></div><div><span>Phí dịch vụ người mua</span><span>0đ</span></div><div><span>Phí giao hàng</span><span id="shipTxt">Báo khi xác nhận</span></div><div class="tot"><span>Bạn trả</span><span id="tot"></span></div></div>
       <button class="btn" style="width:100%" id="send">Đặt mua qua Chợ Bida</button>
       <p class="pmeta" style="margin-top:8px">Chưa cần trả tiền lúc này. Chợ Bida xác nhận với người bán và giữ món cho bạn trước.</p>
     </form>
   </div>
 </main>
-<footer class="ft2"><div class="wrap ft2-in">
-  <div><b>Chợ Bida</b><span>Chợ cơ bida miền Trung · chobida.vn<br>Điểm Huế: 08 Tôn Thất Dương Kỵ · 9:00–21:00</span></div>
-  <div><a href="/#shop">Chợ cơ lướt</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a></div>
+<footer class="fx"><div class="wrap">
+  <div class="fx-top">
+    <div class="fx-brand"><img src="/assets/logo-toi.svg" alt="Chợ Bida" width="120" height="30"><p>Chợ cơ bida lướt và phụ kiện lướt miền Trung. Chợ Bida giữ tiền, người mua nhận đồ ưng ý mới thanh toán cho người bán.</p><a class="fx-zalo" href="https://zalo.me/0789466686" target="_blank" rel="noopener">Chat Zalo Chợ Bida</a></div>
+    <nav class="fx-col"><b>Mua</b><a href="/#shop">Chợ cơ lướt</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a></nav>
+    <nav class="fx-col"><b>Bán và hợp tác</b><a href="/dang-ban/">Đăng bán đồ lướt</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a><a href="/ctv/">Tuyển thợ test cơ</a></nav>
+  </div>
+  <div class="fx-addr"><b>Điểm Chợ Bida Huế</b> · 08 Tôn Thất Dương Kỵ · 9:00–21:00 hằng ngày</div>
+  <div class="fx-bot">© 2026 Chợ Bida · chobida.vn</div>
 </div></footer>
 
-<script src="/assets/config.js?v=20261221e"></script>
-<script src="/assets/supabase.js?v=20261221e"></script>
-<script src="/assets/common.js?v=20261221e"></script>
-<script src="/assets/flow.js?v=20261221e"></script>
+<script src="/assets/config.js?v=20261221f"></script>
+<script src="/assets/supabase.js?v=20261221f"></script>
+<script src="/assets/common.js?v=20261221f"></script>
+<script src="/assets/flow.js?v=20261221f"></script>
 <script>
 (function(){ var $=function(i){return document.getElementById(i);}, U=new URLSearchParams(location.search), cue=null, phone='';
   $('steps').innerHTML=FLOW.steps('used');
