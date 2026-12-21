@@ -7,8 +7,8 @@
 <title>Quản lý | Chợ Bida</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261221f">
-<link rel="stylesheet" href="/assets/admin.css?v=20261221f">
+<link rel="stylesheet" href="/assets/app.css?v=20261221g">
+<link rel="stylesheet" href="/assets/admin.css?v=20261221g">
 <style>.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:var(--soft)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sm{height:38px;font-size:13px;padding:0 10px;border-radius:10px}.pv{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pv img{width:64px;height:64px;object-fit:cover;border-radius:8px}.ds-prev{background:#FFFBEA;border:1px solid #F1D29A;border-radius:10px;padding:8px 10px;font-size:13px;margin:4px 0;max-height:180px;overflow:auto}.ds-prev mark{background:#FFD54F;padding:0 2px;border-radius:3px}.ds-det{margin:0 0 10px 66px;font-size:14px}.ds-det summary{cursor:pointer;color:#0E4D3A}.ds-det textarea{width:100%}</style>
 </head>
@@ -50,10 +50,11 @@
     <div class="hide" id="v-rv"></div>
   </div>
 </main>
-<script src="/assets/config.js?v=20261221f"></script>
-<script src="/assets/supabase.js?v=20261221f"></script>
-<script src="/assets/common.js?v=20261221f"></script>
-<script src="/assets/flow.js?v=20261221f"></script>
+<script src="/assets/config.js?v=20261221g"></script>
+<script src="/assets/supabase.js?v=20261221g"></script>
+<script src="/assets/common.js?v=20261221g"></script>
+<script src="/assets/flow.js?v=20261221g"></script>
+<script src="/assets/phieu.js?v=20261221g"></script>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
@@ -118,6 +119,12 @@
   // Đơn hàng: Chợ Bida giữ tiền, khách hài lòng mới chuyển cho người bán
   var KIND_O={'new':'Hàng mới',used:'Hàng cũ qua Chợ Bida',test:'Test cơ'};
   var ST=['new','confirmed','paid','inspecting','approved','shipping','delivered','disputed','done','cancelled','refunded'];
+  // Phân luồng: chỉ cho chọn bước kế tiếp hợp lệ (khớp với kiểm tra trong cơ sở dữ liệu, cap-nhat-7.sql)
+  function nextSt(o){ var f=o.status, k=o.kind, n={'new':['confirmed','cancelled'],confirmed:['paid','cancelled'].concat(k==='new'?['shipping']:[]),paid:['refunded'].concat(k==='new'?['shipping']:[]),
+      inspecting:['refunded','cancelled'],approved:['shipping','delivered','refunded','cancelled'].concat(k==='test'?['done']:[]),shipping:['delivered','disputed'],delivered:['done','disputed'],disputed:['done','refunded','delivered']}[f]||[];
+    if(o.paid_amount>0) n=n.filter(function(x){return x!=='cancelled';});
+    if(k==='used') n=n.filter(function(x){return x!=='done';});
+    return [f].concat(n); }
   async function loadOrd(){
     var r=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(200);
     if(r.error){ $('v-ord').innerHTML='<p class="box">Chưa có bảng đơn hàng. Chạy file supabase/cap-nhat-4.sql trong Supabase. ('+CB.esc(r.error.message)+')</p>'; return; }
@@ -125,6 +132,30 @@
     var codes=r.data.filter(function(o){return o.kind==='used';}).map(function(o){return o.items[0].code;}), cues={};
     if(codes.length){ var c=await sb.from('cues').select('id,code,price,owner_name,owner_phone,status').in('code',codes); (c.data||[]).forEach(function(x){cues[x.code]=x;}); }
     var fee=(CB.C.feePercent||10)/100;
+    var rq=await sb.from('test_reports').select('id,code,order_id,status,result,token,view_key,ctv_name,summary,submitted_at,buyer_at,buyer_how,buyer_note,void_reason').order('created_at',{ascending:false}), RP=rq.error?null:(rq.data||[]);
+    var cq=await sb.from('ctv').select('id,name,area').eq('status','active'), CTV=cq.data||[];
+    function rpBox(o){
+      if(RP===null) return o.kind==='new'?'':'<div class="meta" style="color:#B07A20">Chưa có phiếu test điện tử: chạy supabase/cap-nhat-7.sql.</div>';
+      if(o.kind==='new') return '';
+      var mine=RP.filter(function(x){return x.order_id===o.id;}), a=mine.find(function(x){return x.status!=='void';}), old=mine.filter(function(x){return x.status==='void';});
+      var h='<div class="rp">';
+      if(a){ var view='/phieu-test/?ma='+encodeURIComponent(a.code)+'&k='+encodeURIComponent(a.view_key), fill=location.origin+'/phieu-test/dien/?t='+a.token;
+        h+='<div><b>Phiếu '+CB.esc(a.code)+'</b> · thợ '+CB.esc(a.ctv_name)+' · <b class="rp-'+a.status+'">'+PHIEU.ST[a.status]+'</b>'+(a.result?' · '+(a.result==='pass'?'<b style="color:#0E4D3A">ĐẠT</b>':'<b style="color:#A33">KHÔNG ĐẠT</b>'):'')+'</div>';
+        if(a.summary) h+='<div class="meta">'+CB.esc(a.summary)+'</div>';
+        if(a.status==='confirmed') h+='<div class="meta">Người '+(o.kind==='test'?'đặt test':'mua')+' xác nhận '+(a.buyer_how==='sign'?'(ký tại chỗ)':'(bấm trên web)')+' lúc '+new Date(a.buyer_at).toLocaleString('vi-VN')+'</div>';
+        if(a.status==='declined') h+='<div class="meta" style="color:#A33">Không đồng ý: '+CB.esc(a.buyer_note||'')+'</div>';
+        if(o.kind==='used'&&a.result==='fail'&&a.status==='confirmed'&&o.status==='inspecting') h+='<div class="meta" style="color:#A33"><b>Cơ không đạt: hoàn tiền cho khách rồi chọn "Đã hoàn tiền"'+(o.paid_amount?'':' (hoặc "Đã hủy" nếu chưa giữ tiền)')+'.</b></div>';
+        if(a.status==='submitted') h+='<div class="meta" style="color:#B07A20">Gửi link Tra cứu đơn cho khách để xác nhận phiếu: '+CB.esc(location.origin+'/don-hang/?ma='+o.code)+'</div>';
+        h+='<div class="rp-act">'+(a.status==='draft'?'<button class="btn sm" data-copy="'+CB.esc(fill)+'">Sao chép link cho thợ</button>':'<a class="btn alt sm" target="_blank" href="'+view+'">Xem phiếu</a><button class="btn alt sm" data-copy="'+CB.esc(location.origin+view)+'">Sao chép link phiếu</button>')+
+          (a.status==='draft'||a.status==='submitted'?'<button class="btn alt sm" data-void="'+a.code+'">Hủy phiếu</button>':'')+'</div>';
+      } else {
+        var can=(o.kind==='used'&&(o.status==='confirmed'||o.status==='paid'))||(o.kind==='test'&&(o.status==='new'||o.status==='confirmed'));
+        if(can) h+='<div><b>Phiếu test</b> · chưa tạo</div>'+(CTV.length?'<div class="rp-act"><select class="sm" data-ctvpick style="width:auto">'+CTV.map(function(t){return '<option value="'+t.id+'">'+CB.esc(t.name)+' · '+CB.esc(t.area)+'</option>';}).join('')+'</select><button class="btn sm" data-newrp>Tạo phiếu test</button></div>':'<div class="meta">Chưa có thợ test nào ở trạng thái "Đang làm" (tab CTV).</div>');
+        else if(['new'].indexOf(o.status)>=0&&o.kind==='used') h+='<div class="meta">Xác nhận đơn trước, rồi mới tạo phiếu test.</div>';
+        else h='<div class="rp">';
+      }
+      if(old.length) h+='<div class="meta">Phiếu đã hủy: '+old.map(function(x){return CB.esc(x.code)+' ('+CB.esc(x.void_reason||'')+')';}).join(', ')+'</div>';
+      return h==='<div class="rp">'?'':h+'</div>'; }
     var rvs=await sb.from('reviews').select('*').limit(1000), RV=rvs.data||[], BK={};
     r.data.forEach(function(o){ if(!o.buyer_key) return; var b=BK[o.buyer_key]=BK[o.buyer_key]||{n:0,disp:0,canc:0,s:0,k:0}; b.n++; if(o.status==='disputed'||o.dispute_note) b.disp++; if(o.status==='cancelled') b.canc++; });
     RV.forEach(function(x){ if(x.dir==='s2b'&&x.buyer_key&&BK[x.buyer_key]){ BK[x.buyer_key].s+=x.stars; BK[x.buyer_key].k++; } });
@@ -144,15 +175,20 @@
         (o.buyer_ok_at?'<div class="meta" style="color:#0E4D3A">Khách bấm hài lòng lúc '+new Date(o.buyer_ok_at).toLocaleString('vi-VN')+'</div>':'')+
         (due?'<div class="meta" style="color:#B07A20"><b>Đến hạn chuyển người bán: '+CB.vnd(Math.round(o.subtotal*(1-fee)))+'</b> (đã trừ phí '+(fee*100)+'%)'+(o.buyer_ok_at?'':' · chờ khách bấm hài lòng hoặc hết '+(CB.C.holdDays||3)+' ngày')+'</div>':'')+
         (o.payout_at?'<div class="meta">Đã chuyển người bán '+CB.vnd(o.payout_amount)+' lúc '+new Date(o.payout_at).toLocaleString('vi-VN')+'</div>':'')+
-        '<div class="two" style="margin-top:8px"><div><label>Trạng thái</label><select data-f="status">'+ST.map(function(x){return '<option value="'+x+'"'+(x===o.status?' selected':'')+'>'+(FLOW.LABEL[x]||x)+'</option>';}).join('')+'</select></div>'+
+        rpBox(o)+'<div class="two" style="margin-top:8px"><div><label>Trạng thái</label><select data-f="status">'+nextSt(o).map(function(x){return '<option value="'+x+'"'+(x===o.status?' selected':'')+'>'+(FLOW.LABEL[x]||x)+'</option>';}).join('')+'</select></div>'+
         '<div><label>Phí giao (đ)</label><input data-f="ship_fee" inputmode="numeric" value="'+(o.ship_fee==null?'':o.ship_fee)+'"></div>'+
         '<div><label>Tổng khách trả (đ)</label><input data-f="total" inputmode="numeric" value="'+(o.total==null?'':o.total)+'" placeholder="'+(o.subtotal+(o.ship_fee||0))+'"></div>'+
         '<div><label>Chợ Bida đang giữ (đ)</label><input data-f="paid_amount" inputmode="numeric" value="'+(o.paid_amount||'')+'"></div></div>'+
-        '<label>Link video, phiếu test</label><input data-f="inspect_url" value="'+CB.esc(o.inspect_url||'')+'">'+
+        (o.inspect_url?'<label>Link video cũ</label><input data-f="inspect_url" value="'+CB.esc(o.inspect_url||'')+'">':'')+
         '<label>Ghi chú nội bộ</label><input data-f="staff_note" value="'+CB.esc(o.staff_note||'')+'">'+
         '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-save>Lưu</button>'+(due?'<button class="btn alt sm" data-pay>Đã chuyển tiền người bán</button>':'')+'</div></div>';
     }).join('')||'<p class="box">Chưa có đơn.</p>';
     $('v-ord').onclick=async function(e){ var box=e.target.closest('[data-o]'); if(!box) return; var o=r.data.find(function(x){return x.id===box.dataset.o;});
+      var cp=e.target.closest('[data-copy]'); if(cp){ navigator.clipboard.writeText(cp.dataset.copy).then(function(){ cp.textContent='Đã sao chép'; },function(){ prompt('Sao chép link này:',cp.dataset.copy); }); return; }
+      if(e.target.closest('[data-newrp]')){ var t=box.querySelector('[data-ctvpick]').value; var nr=await sb.rpc('staff_new_report',{p_order:o.id,p_ctv:t}); if(nr.error){ alert(nr.error.message); return; }
+        var link=location.origin+'/phieu-test/dien/?t='+nr.data.token; prompt('Đã tạo phiếu '+nr.data.code+'. Gửi link này cho thợ test qua Zalo (chỉ thợ được giữ link):',link); loadOrd(); return; }
+      var vd=e.target.closest('[data-void]'); if(vd){ var why=prompt('Lý do hủy phiếu '+vd.dataset.void+'? (Đơn quay về bước trước khi test)'); if(!why) return;
+        var vv=await sb.rpc('staff_void_report',{p_code:vd.dataset.void,p_reason:why}); if(vv.error){ alert(vv.error.message); return; } loadOrd(); return; }
       if(e.target.closest('[data-save]')){ var u={updated_at:new Date().toISOString()};
         box.querySelectorAll('[data-f]').forEach(function(el){ var f=el.dataset.f, v=el.value.trim(); u[f]=['ship_fee','total','paid_amount'].indexOf(f)>=0?(v===''?(f==='paid_amount'?0:null):num(v)):(v||(f==='status'?o.status:null)); });
         var x=await sb.from('orders').update(u).eq('id',o.id); if(x.error){ alert(x.error.message); return; }

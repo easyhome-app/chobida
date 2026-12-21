@@ -31,7 +31,7 @@
     'new':{'new':1,confirmed:2,paid:3,shipping:3,delivered:4,done:5},
     test:{'new':1,confirmed:2,inspecting:2,approved:3,delivered:3,done:4}
   };
-  var LABEL={'new':'Chờ Chợ Bida xác nhận',confirmed:'Đã xác nhận, chờ thanh toán',paid:'Chợ Bida đã nhận tiền và đang giữ',inspecting:'Đang test cơ',approved:'Đã test xong',shipping:'Đang giao',delivered:'Đã nhận hàng',disputed:'Đang xử lý khiếu nại',done:'Hoàn tất',cancelled:'Đã hủy',refunded:'Đã hoàn tiền'};
+  var LABEL={'new':'Chờ Chợ Bida xác nhận',confirmed:'Đã xác nhận, chờ thanh toán',paid:'Chợ Bida đã nhận tiền và đang giữ',inspecting:'Đang test cơ',approved:'Test đạt, chuẩn bị giao',shipping:'Đang giao',delivered:'Đã nhận hàng',disputed:'Đang xử lý khiếu nại',done:'Hoàn tất',cancelled:'Đã hủy',refunded:'Đã hoàn tiền'};
   function steps(kind,status){
     var a=STEPS[kind]||STEPS['new'], at=status==null?-1:(AT[kind]||{})[status];
     return '<ol class="steps">'+a.map(function(s,i){ var cl=at==null?'':i<at?'done':i===at?'now':'';

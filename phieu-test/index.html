@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phiếu test cơ | Chợ Bida</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css?v=20261221g"><link rel="stylesheet" href="/assets/home.css?v=20261221g"><link rel="stylesheet" href="/assets/shop.css?v=20261221g">
+<meta name="robots" content="noindex">
+</head>
+<body class="home">
+<header class="hd">
+  <div class="wrap hd-in">
+    <a class="logo" href="/" aria-label="Chợ Bida, trang chủ"><img src="/assets/logo-toi.svg" alt="Chợ Bida"></a>
+    <form class="hd-search" action="/" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input name="q" type="search" aria-label="Tìm cơ" placeholder="Tìm hãng, mẫu, mã cơ" autocomplete="off">
+    </form>
+    <nav class="hd-nav">
+      
+      <a class="hd-hide-m" href="/#shop">Chợ cơ lướt</a>
+      <a class="hd-hide-m" href="/test-co/">Test cơ</a>
+      <a class="hd-cta" href="/dang-ban/">Đăng bán</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap pg" id="main" style="max-width:760px">
+  <div id="out"><p class="note">Đang mở phiếu...</p></div>
+  <div class="card2 pt-qr hide" id="qrBox"><div id="qr"></div><div><b>Quét mã để mở phiếu này</b><p class="pmeta">Gửi link hoặc mã QR cho người mua qua Zalo. Ai có link mới xem được phiếu.</p><div class="buy"><button class="btn alt" id="copy" type="button">Sao chép link</button><button class="btn alt" id="print" type="button">In phiếu</button></div></div></div>
+</main>
+<footer class="fx"><div class="wrap">
+  <div class="fx-top">
+    <div class="fx-brand"><img src="/assets/logo-toi.svg" alt="Chợ Bida" width="120" height="30"><p>Chợ cơ bida lướt và phụ kiện lướt miền Trung. Chợ Bida giữ tiền, người mua nhận đồ ưng ý mới thanh toán cho người bán.</p><a class="fx-zalo" href="https://zalo.me/0789466686" target="_blank" rel="noopener">Chat Zalo Chợ Bida</a></div>
+    <nav class="fx-col"><b>Mua</b><a href="/#shop">Chợ cơ lướt</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a></nav>
+    <nav class="fx-col"><b>Bán và hợp tác</b><a href="/dang-ban/">Đăng bán đồ lướt</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a><a href="/ctv/">Tuyển thợ test cơ</a></nav>
+  </div>
+  <div class="fx-addr"><b>Điểm Chợ Bida Huế</b> · 08 Tôn Thất Dương Kỵ · 9:00–21:00 hằng ngày</div>
+  <div class="fx-bot">© 2026 Chợ Bida · chobida.vn</div>
+</div></footer>
+
+<script src="/assets/config.js?v=20261221g"></script>
+<script src="/assets/supabase.js?v=20261221g"></script>
+<script src="/assets/common.js?v=20261221g"></script>
+<script src="/assets/qrcode.min.js?v=20261221g"></script>
+<script src="/assets/phieu.js?v=20261221g"></script>
+<script>
+(async function(){ var $=function(i){return document.getElementById(i);}, U=new URLSearchParams(location.search);
+  try{ var r=await CB.sb.rpc('report_view',{p_code:U.get('ma')||'',p_key:U.get('k')||''}); if(r.error) throw r.error;
+    if(!r.data){ $('out').innerHTML='<div class="card2">Không mở được phiếu. Link có thể bị thiếu, hoặc phiếu chưa được thợ nộp.</div>'; return; }
+    document.title='Phiếu test '+r.data.code+' | Chợ Bida';
+    $('out').innerHTML='<article class="card2 pt">'+PHIEU.view(r.data)+'</article>';
+    var url=PHIEU.link(r.data.code,U.get('k')); $('qr').innerHTML=PHIEU.qr(url,4); $('qrBox').classList.remove('hide');
+    $('copy').onclick=function(){ navigator.clipboard.writeText(url).then(function(){ $('copy').textContent='Đã sao chép'; }); };
+    $('print').onclick=function(){ window.print(); };
+  }catch(e){ $('out').innerHTML='<div class="card2">Chưa mở được phiếu. Nhắn Zalo <a href="'+CB.zaloLink()+'">'+CB.esc(CB.C.zalo)+'</a> kèm mã phiếu.</div>'; }
+})();
+</script>
+</body>
+</html>

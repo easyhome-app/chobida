@@ -11,8 +11,8 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261221f">
-<link rel="stylesheet" href="/assets/home.css?v=20261221f">
+<link rel="stylesheet" href="/assets/app.css?v=20261221g">
+<link rel="stylesheet" href="/assets/home.css?v=20261221g">
 </head>
 <body class="home">
 <header class="hd">
@@ -128,9 +128,9 @@
   <div class="fx-bot">© 2026 Chợ Bida · chobida.vn</div>
 </div></footer>
 
-<script src="/assets/config.js?v=20261221f"></script>
-<script src="/assets/supabase.js?v=20261221f"></script>
-<script src="/assets/common.js?v=20261221f"></script>
+<script src="/assets/config.js?v=20261221g"></script>
+<script src="/assets/supabase.js?v=20261221g"></script>
+<script src="/assets/common.js?v=20261221g"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id);};
@@ -192,7 +192,7 @@
   function card(c){
     var p0=c.photos&&c.photos[0], th=p0&&/\/anh-co\/u\//.test(p0)?p0.replace(/\.jpg$/,'_t.jpg'):p0;
     var img=p0?'<img loading="lazy" decoding="async" src="'+CB.esc(th)+'"'+(th!==p0?' onerror="this.onerror=null;this.src=\''+CB.esc(p0)+'\'"':'')+' alt="'+CB.esc(c.name)+'">':'<div class="noimg">Chợ Bida</div>';
-    var tags=(c.is_new?'<span class="tag new">Mới</span>':'<span class="tag used">Lướt</span>')+(c.is_new?'':c.point?'<span class="tag ok">Tại Điểm Chợ Bida</span>':c.verified?'<span class="tag ok">Kiểm tra qua video</span>':'<span class="tag">Chưa kiểm tra</span>')+(CB.cut(c)&&c.status==='live'?'<span class="tag cut">Giảm giá</span>':'')+(c.status==='sold'?'<span class="tag sold">Đã bán</span>':c.status==='reserved'?'<span class="tag sold">Có người giữ</span>':'');
+    var tags=(c.is_new?'<span class="tag new">Mới</span>':'<span class="tag used">Lướt</span>')+(c.is_new?'':c.test_code?'<span class="tag ok">Đã test cơ</span>':c.point?'<span class="tag ok">Tại Điểm Chợ Bida</span>':c.verified?'<span class="tag ok">Kiểm tra qua video</span>':'<span class="tag">Chưa kiểm tra</span>')+(CB.cut(c)&&c.status==='live'?'<span class="tag cut">Giảm giá</span>':'')+(c.status==='sold'?'<span class="tag sold">Đã bán</span>':c.status==='reserved'?'<span class="tag sold">Có người giữ</span>':'');
     var sub=c.is_new?'Giao toàn quốc':c.point?'Đến thử tại điểm hoặc giao tận nơi':('Người bán giữ cơ · '+CB.esc(c.area||'')+(c._d!=null?' · '+CB.kmText(c._d):''));
     return '<a class="pcard'+(c.status==='sold'?' is-sold':'')+'" href="'+CB.esc(c.url||('/co/?ma='+encodeURIComponent(c.code)))+'"><div class="pimg">'+img+'<div class="tags">'+tags+'</div></div>'+
       '<div class="pbody"><span class="pbrand">'+CB.esc(c.brand||'')+'</span><h3>'+CB.esc(pretty(c.name))+'</h3>'+

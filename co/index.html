@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261221f"><link rel="stylesheet" href="/assets/home.css?v=20261221f"><link rel="stylesheet" href="/assets/shop.css?v=20261221f">
+<link rel="stylesheet" href="/assets/app.css?v=20261221g"><link rel="stylesheet" href="/assets/home.css?v=20261221g"><link rel="stylesheet" href="/assets/shop.css?v=20261221g">
 </head>
 <body class="home">
 <header class="hd">
@@ -57,11 +57,11 @@
   <div class="fx-bot">© 2026 Chợ Bida · chobida.vn</div>
 </div></footer>
 
-<script src="/assets/config.js?v=20261221f"></script>
-<script src="/assets/supabase.js?v=20261221f"></script>
-<script src="/assets/common.js?v=20261221f"></script>
-<script src="/assets/flow.js?v=20261221f"></script>
-<script src="/assets/rate.js?v=20261221f"></script>
+<script src="/assets/config.js?v=20261221g"></script>
+<script src="/assets/supabase.js?v=20261221g"></script>
+<script src="/assets/common.js?v=20261221g"></script>
+<script src="/assets/flow.js?v=20261221g"></script>
+<script src="/assets/rate.js?v=20261221g"></script>
 <script>
 (function(){
   var code=(new URLSearchParams(location.search).get('ma')||'').toUpperCase();
@@ -85,7 +85,8 @@
     var sp=[['Hãng',c.brand],['Loại',CB.KIND[c.kind]],['Ngọn',c.shaft],['Đầu ngọn',c.tip_mm?c.tip_mm+' mm':''],['Kiểu ren',c.joint],['Nặng',c.weight],['Năm mua',c.bought_year],['Tình trạng',c.condition],['Lỗi đã biết',c.defects]].filter(function(x){return x[1];});
     $('specs').innerHTML=sp.map(function(x){return '<div class="card2" style="padding:10px 12px"><small style="display:block;color:#6B7570;font-size:12px">'+x[0]+'</small><b>'+CB.esc(x[1])+'</b></div>';}).join('');
     if(!c.is_new){ $('where').textContent=(c.point?'Đang ở Điểm Chợ Bida '+(c.point==='HUE'?'Huế, 08 Tôn Thất Dương Kỵ':c.point):'Người bán giữ cơ · '+(c.area||''))+' · Mã '+c.code; }
-    if(c.point){ $('check').classList.remove('hide'); $('check').innerHTML='<div><b>Đã test tại Điểm Chợ Bida</b> · Cơ đang nằm ở điểm, bạn có thể đến thử tận tay hoặc nhận giao tận nơi.</div>'+(c.check_note?'<div>'+CB.esc(c.check_note)+'</div>':''); }
+    if(c.test_code){ $('check').classList.remove('hide'); $('check').innerHTML='<div><b>Đã test cơ</b> · Thợ test Chợ Bida đã kiểm tra độ thẳng, ren, tip, vết nứt và hàng thật'+(c.tested_at?' ngày '+new Date(c.tested_at).toLocaleDateString('vi-VN'):'')+'.</div><div><a href="/phieu-test/?ma='+encodeURIComponent(c.test_code)+'&k='+encodeURIComponent(c.test_key)+'">Xem phiếu test '+CB.esc(c.test_code)+'</a></div>'; }
+    else if(c.point){ $('check').classList.remove('hide'); $('check').innerHTML='<div><b>Đã test tại Điểm Chợ Bida</b> · Cơ đang nằm ở điểm, bạn có thể đến thử tận tay hoặc nhận giao tận nơi.</div>'+(c.check_note?'<div>'+CB.esc(c.check_note)+'</div>':''); }
     else if(c.verified && !c.is_new){ $('check').classList.remove('hide'); $('check').innerHTML='<div><b>Đã kiểm tra qua video call</b> · Chợ Bida đã gọi video cho người bán, soi độ thẳng, ren, tip, serial và lưu lại bản ghi. Nếu bạn muốn, cơ có thể được gửi về Điểm Chợ Bida Huế test trước khi giao.</div>'+(c.check_note?'<div>'+CB.esc(c.check_note)+'</div>':''); }
     else if(!c.is_new){ $('check').classList.remove('hide'); $('check').innerHTML='<div><b>Chưa kiểm tra</b> · Khi bạn mua qua Chợ Bida, cơ được kiểm tra (tại Điểm Huế hoặc qua video call) trước khi giao. Không đạt thì hoàn 100%.</div>'; }
     else if(c.verified){ $('check').classList.remove('hide'); $('check').innerHTML='<div><b>Đã test cơ</b> · '+CB.esc(c.check_note||'Chợ Bida đã kiểm tra độ thẳng, tip, ren và hàng thật.')+'</div>'; }

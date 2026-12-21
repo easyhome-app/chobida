@@ -100,3 +100,46 @@ body:has(> .fx) > .fx{flex-shrink:0}
 @media(max-width:640px){.pg-h1{font-size:26px}.track-f{grid-template-columns:1fr;gap:10px}.track-f .btn{width:100%;margin-top:4px}}
 .ft2-in>div:last-child{display:flex;flex-wrap:wrap;gap:6px 22px;align-content:flex-start}
 @media(max-width:640px){.ft2{margin-top:28px}.ft2-in>div:last-child a{font-size:14px}}
+/* Phiếu test (21/12) */
+.pt-eye{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B07A20}
+.pt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pt-head h1{margin:4px 0 2px;font-size:30px}
+.pt-sub{color:#5B635F}
+.pt-res{flex:none;font-weight:800;font-size:15px;padding:10px 14px;border-radius:12px;letter-spacing:.04em}
+.pt-res.pass{background:#E3F1E8;color:#0E4D3A}.pt-res.fail{background:#FBE7E4;color:#A33}
+.pt-warn{margin:12px 0;padding:10px 12px;border-radius:10px;background:#FBE7E4;color:#A33;font-weight:600}
+.pt-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0;color:#5B635F;font-size:14px}.pt-meta b{color:#1B2420}
+.pt-list{list-style:none;margin:8px 0;padding:0;border-top:1px solid #ECE8DE}
+.pt-list li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #ECE8DE}
+.pt-list li>div{flex:1}.pt-list p{margin:2px 0 0;color:#5B635F;font-size:14px}
+.pt-list em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}
+em.ok{color:#0E4D3A}em.bad{color:#A33}em.na{color:#8A918D}
+.pt-ic{flex:none;width:22px;height:22px;border-radius:50%;margin-top:1px;background:#E3E0D7;position:relative}
+.pt-ic.ok{background:#0E4D3A}.pt-ic.bad{background:#C0392B}
+.pt-ic.ok:after{content:"";position:absolute;left:7px;top:4px;width:6px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.pt-ic.bad:after{content:"!";position:absolute;inset:0;text-align:center;color:#fff;font-weight:800;font-size:14px;line-height:22px}
+.pt-sum{background:#F6F4EE;border-radius:12px;padding:12px 14px;margin:12px 0}.pt-sum p{margin:4px 0 0}
+.pt-ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:12px 0}
+.pt-ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.pt-sign{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.pt-sign>div{display:flex;gap:10px;align-items:flex-start;border:1px solid #ECE8DE;border-radius:12px;padding:12px}.pt-sign p{margin:2px 0 0;font-size:13px;color:#5B635F}
+.pt-foot{font-size:12.5px;color:#8A918D;margin:14px 0 0}
+.pt-qr{display:flex;gap:16px;align-items:center;margin-top:14px}.pt-qr svg{width:132px;height:132px;display:block}.pt-qr p{margin:4px 0 10px}
+.pt-box{margin-top:14px}.pt-box h2{margin:0 0 4px;font-size:19px}
+.pt-it{padding:12px 0;border-bottom:1px solid #ECE8DE}.pt-it>b{display:block}
+.pt-pick{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.pt-pick button{flex:1;min-width:0;height:42px;border-radius:10px;border:1.5px solid #D8D3C6;background:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer;color:#1B2420}
+.pt-pick button.on.ok{background:#0E4D3A;border-color:#0E4D3A;color:#fff}
+.pt-pick button.on.loi{background:#C0392B;border-color:#C0392B;color:#fff}
+.pt-pick button.on.na{background:#6F7773;border-color:#6F7773;color:#fff}
+.pt-n{margin-top:2px}
+.pt-th{position:relative}.pt-th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.pt-th button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;cursor:pointer}
+.pt-add{cursor:pointer}
+.pt-pad{display:block;width:100%;height:160px;border:1.5px dashed #B9B3A4;border-radius:12px;background:#FDFCF9;margin-top:6px}
+.pt-clr{border:0;background:none;color:#0E4D3A;font:inherit;font-weight:600;padding:6px 0;cursor:pointer}
+.pt-chk{display:flex;gap:10px;align-items:center;margin:14px 0 4px;font-weight:600}.pt-chk input{width:20px;height:20px}
+.pt-ans{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:640px){.pt-head h1{font-size:24px}.pt-sign{grid-template-columns:1fr}.pt-qr svg{width:112px;height:112px}}
+@media print{.hd,.fx,#qrBox .buy{display:none!important}body{background:#fff}.card2{box-shadow:none;border:0}}
+.pt-box .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ok-box .pt-qr{justify-content:center}

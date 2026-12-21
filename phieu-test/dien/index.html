@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Điền phiếu test | Chợ Bida</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css?v=20261221g"><link rel="stylesheet" href="/assets/home.css?v=20261221g"><link rel="stylesheet" href="/assets/shop.css?v=20261221g">
+<meta name="robots" content="noindex">
+</head>
+<body class="home">
+<header class="hd">
+  <div class="wrap hd-in">
+    <a class="logo" href="/" aria-label="Chợ Bida, trang chủ"><img src="/assets/logo-toi.svg" alt="Chợ Bida"></a>
+    <form class="hd-search" action="/" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input name="q" type="search" aria-label="Tìm cơ" placeholder="Tìm hãng, mẫu, mã cơ" autocomplete="off">
+    </form>
+    <nav class="hd-nav">
+      
+      <a class="hd-hide-m" href="/#shop">Chợ cơ lướt</a>
+      <a class="hd-hide-m" href="/test-co/">Test cơ</a>
+      <a class="hd-cta" href="/dang-ban/">Đăng bán</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap pg" id="main" style="max-width:760px">
+  <div id="out"><p class="note">Đang mở phiếu...</p></div>
+  <form id="f" class="hide" novalidate>
+    <div class="card2 pt-box"><h2>1. Chấm từng mục</h2><p class="pmeta">Mục nào có lỗi thì ghi rõ lỗi gì. Phụ kiện không có ren, tip thì chọn "Không áp dụng".</p><div id="items"></div>
+      <div class="two"><div><label for="w">Cân nặng (nếu đo)</label><input id="w" maxlength="30" placeholder="Ví dụ: 19,2 oz"></div><div><label for="tm">Đầu ngọn (nếu đo)</label><input id="tm" maxlength="30" placeholder="Ví dụ: 12,4 mm"></div></div></div>
+    <div class="card2 pt-box"><h2>2. Ảnh và video</h2><p class="pmeta">Cần ít nhất 2 ảnh hoặc 1 link video. Chụp chỗ có lỗi thật rõ. Web tự gắn logo Chợ Bida.</p>
+      <div id="pics" class="pt-ph"></div><label class="btn alt pt-add"><input type="file" id="ph" accept="image/*" multiple hidden>Thêm ảnh</label>
+      <label for="vd">Link video test (YouTube, Google Drive, TikTok...)</label><input id="vd" inputmode="url" maxlength="300" placeholder="https://"></div>
+    <div class="card2 pt-box"><h2>3. Kết luận</h2><div class="pt-pick" id="res"><button type="button" data-r="pass">Đạt, giao được</button><button type="button" data-r="fail">Không đạt</button></div>
+      <label for="sm">Nhận xét chung <span class="pmeta">(bắt buộc nếu có lỗi hoặc không đạt)</span></label><textarea id="sm" rows="3" maxlength="800" placeholder="Ví dụ: Cơ thẳng, ren chặt. Tip mòn 30%, nên thay sớm."></textarea>
+      <button type="button" class="btn alt" id="save" style="margin-top:12px">Lưu nháp</button> <span class="pmeta" id="saved"></span></div>
+    <div class="card2 pt-box"><h2>4. Ký xác nhận</h2>
+      <label>Thợ test ký</label><canvas class="pt-pad" id="sigC"></canvas><button type="button" class="pt-clr" data-clr="c">Ký lại</button>
+      <label class="pt-chk"><input type="checkbox" id="here"> Người mua (hoặc người đặt test) đang ở đây, ký luôn</label>
+      <div id="bBox" class="hide"><label>Người mua ký</label><canvas class="pt-pad" id="sigB"></canvas><button type="button" class="pt-clr" data-clr="b">Ký lại</button>
+        <label for="l4">4 số cuối điện thoại người mua đã đặt đơn</label><input id="l4" inputmode="numeric" maxlength="4" placeholder="xxxx" style="max-width:140px"></div>
+      <p class="pmeta">Bấm nộp là phiếu khóa lại, không sửa được nữa. Kiểm tra kỹ trước khi nộp.</p>
+      <button class="btn" id="go" style="width:100%">Nộp phiếu</button><p class="pmeta" id="msg" style="color:#A33"></p></div>
+  </form>
+</main>
+<footer class="fx"><div class="wrap">
+  <div class="fx-top">
+    <div class="fx-brand"><img src="/assets/logo-toi.svg" alt="Chợ Bida" width="120" height="30"><p>Chợ cơ bida lướt và phụ kiện lướt miền Trung. Chợ Bida giữ tiền, người mua nhận đồ ưng ý mới thanh toán cho người bán.</p><a class="fx-zalo" href="https://zalo.me/0789466686" target="_blank" rel="noopener">Chat Zalo Chợ Bida</a></div>
+    <nav class="fx-col"><b>Mua</b><a href="/#shop">Chợ cơ lướt</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a></nav>
+    <nav class="fx-col"><b>Bán và hợp tác</b><a href="/dang-ban/">Đăng bán đồ lướt</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a><a href="/ctv/">Tuyển thợ test cơ</a></nav>
+  </div>
+  <div class="fx-addr"><b>Điểm Chợ Bida Huế</b> · 08 Tôn Thất Dương Kỵ · 9:00–21:00 hằng ngày</div>
+  <div class="fx-bot">© 2026 Chợ Bida · chobida.vn</div>
+</div></footer>
+
+<script src="/assets/config.js?v=20261221g"></script>
+<script src="/assets/supabase.js?v=20261221g"></script>
+<script src="/assets/common.js?v=20261221g"></script>
+<script src="/assets/qrcode.min.js?v=20261221g"></script>
+<script src="/assets/phieu.js?v=20261221g"></script>
+<script>
+(async function(){ var $=function(i){return document.getElementById(i);}, U=new URLSearchParams(location.search), T=U.get('t')||'', R=null, pics=[], res=null, sigC, sigB;
+  function done(r){ var url=PHIEU.link(r.code,r.view_key);
+    $('f').classList.add('hide');
+    $('out').innerHTML='<div class="card2 ok-box"><h2 style="margin:0 0 6px">Phiếu '+CB.esc(r.code)+' đã nộp</h2><p class="pmeta">'+(r.status==='confirmed'?'Người mua đã ký xác nhận.':'Chợ Bida sẽ gửi phiếu cho người mua xác nhận.')+' Phiếu đã khóa.</p><div class="pt-qr"><div>'+PHIEU.qr(url,4)+'</div><div><a class="btn alt" href="'+url+'">Xem phiếu</a></div></div></div>'; }
+  function head(r){ return '<div class="card2"><div class="pt-eye">Phiếu test '+CB.esc(r.code)+' · đơn '+CB.esc(r.order_code)+'</div><h1 class="pg-h1" style="margin-top:4px">'+CB.esc(r.cue_name)+'</h1>'+
+    '<p class="pmeta">Thợ test: <b>'+CB.esc(r.ctv_name)+'</b> · '+(r.mode==='meet'?'Hẹn gặp, người mua có mặt':'Người mua ở xa, xác nhận qua mạng')+(r.test_when?' · Lịch: '+CB.esc(r.test_when):'')+(r.province?' · '+CB.esc(r.province):'')+'</p></div>'; }
+  function items(){ var ck=R.checks||{};
+    $('items').innerHTML=PHIEU.ITEMS.map(function(it){ var c=ck[it[0]]||{};
+      return '<div class="pt-it" data-k="'+it[0]+'"><b>'+it[1]+'</b><span class="pmeta">'+it[2]+'</span><div class="pt-pick">'+['ok','loi','na'].map(function(v){ return '<button type="button" data-v="'+v+'"'+(c.v===v?' class="on '+v+'"':'')+'>'+PHIEU.V[v][0]+'</button>'; }).join('')+'</div>'+
+        '<input class="pt-n" maxlength="200" placeholder="Ghi chú (bắt buộc nếu có lỗi)" value="'+CB.esc(c.n||'')+'"></div>'; }).join(''); }
+  function drawPics(){ $('pics').innerHTML=pics.map(function(p,i){ return '<span class="pt-th"><img src="'+CB.esc(PHIEU.photoUrl(p))+'" alt=""><button type="button" data-x="'+i+'" aria-label="Bỏ ảnh">×</button></span>'; }).join(''); }
+  function data(){ var ck={}; document.querySelectorAll('.pt-it').forEach(function(el){ var on=el.querySelector('.pt-pick .on'); ck[el.dataset.k]={v:on?on.dataset.v:null,n:el.querySelector('.pt-n').value.trim()}; });
+    return {checks:ck,weight:$('w').value,tip_mm:$('tm').value,result:res,summary:$('sm').value,video_url:$('vd').value,photos:pics}; }
+  try{ var r=await CB.sb.rpc('ctv_report',{p_token:T}); if(r.error) throw r.error; R=r.data; }catch(e){ R=null; }
+  if(!R){ $('out').innerHTML='<div class="card2">Link phiếu không đúng hoặc phiếu đã bị hủy. Hỏi lại Chợ Bida link mới.</div>'; return; }
+  if(R.status!=='draft'){ $('out').innerHTML=head(R); done(R); return; }
+  $('out').innerHTML=head(R); $('f').classList.remove('hide');
+  items(); pics=(R.photos||[]).slice(); drawPics(); $('w').value=R.weight||''; $('tm').value=R.tip_mm||''; $('sm').value=R.summary||''; $('vd').value=R.video_url||'';
+  res=R.result; document.querySelectorAll('#res button').forEach(function(b){ b.classList.toggle('on',b.dataset.r===res); b.classList.toggle(res==='pass'?'ok':'loi',b.dataset.r===res); });
+  if(R.mode==='meet') $('here').checked=true;
+  sigC=PHIEU.pad($('sigC'));
+  function showB(){ $('bBox').classList.toggle('hide',!$('here').checked); if($('here').checked&&!sigB) sigB=PHIEU.pad($('sigB')); }
+  $('here').onchange=showB; showB();
+  $('f').addEventListener('click',function(e){ var b=e.target.closest('.pt-it .pt-pick button');
+    if(b){ b.parentNode.querySelectorAll('button').forEach(function(x){ x.className=''; }); b.className='on '+b.dataset.v; if(b.dataset.v==='loi') b.closest('.pt-it').querySelector('.pt-n').focus(); return; }
+    var rb=e.target.closest('#res button'); if(rb){ res=rb.dataset.r; document.querySelectorAll('#res button').forEach(function(x){ x.className=x===rb?'on '+(res==='pass'?'ok':'loi'):''; }); return; }
+    var x=e.target.closest('[data-x]'); if(x){ pics.splice(+x.dataset.x,1); drawPics(); return; }
+    var c=e.target.closest('[data-clr]'); if(c){ (c.dataset.clr==='c'?sigC:sigB).clear(); } });
+  $('ph').onchange=async function(){ var fs=[].slice.call($('ph').files); $('ph').value=''; if(pics.length+fs.length>12){ alert('Tối đa 12 ảnh'); fs=fs.slice(0,12-pics.length); }
+    for(var i=0;i<fs.length;i++){ $('saved').textContent='Đang tải ảnh '+(i+1)+'/'+fs.length+'...';
+      try{ var blob=await CB.photo(fs[i],1600), path='phieu/'+R.id+'/'+Date.now()+'-'+i+'.jpg';
+        var up=await CB.sb.storage.from('anh-co').upload(path,blob,{contentType:'image/jpeg'}); if(up.error) throw up.error; pics.push(path); drawPics();
+      }catch(er){ alert('Chưa tải được ảnh: '+(er.message||er)); } }
+    $('saved').textContent=''; save(true); };
+  async function save(quiet){ try{ var r=await CB.sb.rpc('ctv_save',{p_token:T,p:data()}); if(r.error) throw r.error; $('saved').textContent='Đã lưu nháp '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}); }catch(e){ if(!quiet) alert(e.message||'Chưa lưu được'); } }
+  $('save').onclick=function(){ save(false); };
+  $('f').onsubmit=async function(e){ e.preventDefault(); var d=data(), m=$('msg'); m.textContent='';
+    var miss=PHIEU.ITEMS.filter(function(it){ return !d.checks[it[0]].v; }); if(miss.length){ m.textContent='Chưa chấm: '+miss.map(function(x){return x[1];}).join(', '); return; }
+    if(PHIEU.ITEMS.some(function(it){ return d.checks[it[0]].v==='loi'&&!d.checks[it[0]].n; })){ m.textContent='Mục có lỗi phải ghi rõ lỗi gì.'; return; }
+    if(!d.result){ m.textContent='Chọn kết luận Đạt hoặc Không đạt.'; return; }
+    if((d.result==='fail'||PHIEU.ITEMS.some(function(it){ return d.checks[it[0]].v==='loi'; }))&&!d.summary.trim()){ m.textContent='Ghi nhận xét chung.'; $('sm').focus(); return; }
+    if(pics.length<2&&!d.video_url.trim()){ m.textContent='Cần ít nhất 2 ảnh hoặc 1 link video.'; return; }
+    if(sigC.empty()){ m.textContent='Thợ test chưa ký.'; return; }
+    var here=$('here').checked; if(here&&(sigB.empty()||$('l4').value.replace(/\D/g,'').length!==4)){ m.textContent='Người mua cần ký và nhập 4 số cuối điện thoại.'; return; }
+    if(!confirm('Nộp phiếu? Sau khi nộp sẽ không sửa được.')) return;
+    $('go').disabled=true;
+    try{ var r=await CB.sb.rpc('ctv_submit',{p_token:T,p:d,p_ctv_sig:sigC.png(),p_buyer_sig:here?sigB.png():null,p_last4:here?$('l4').value:null}); if(r.error) throw r.error;
+      R.status=r.data; window.scrollTo(0,0); done(R);
+    }catch(er){ m.textContent=er.message||'Chưa nộp được'; $('go').disabled=false; } };
+})();
+</script>
+</body>
+</html>

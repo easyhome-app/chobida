@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261221f"><link rel="stylesheet" href="/assets/home.css?v=20261221f"><link rel="stylesheet" href="/assets/shop.css?v=20261221f">
+<link rel="stylesheet" href="/assets/app.css?v=20261221g"><link rel="stylesheet" href="/assets/home.css?v=20261221g"><link rel="stylesheet" href="/assets/shop.css?v=20261221g">
 <meta name="robots" content="noindex">
 </head>
 <body class="home">
@@ -47,11 +47,11 @@
   <div class="fx-bot">© 2026 Chợ Bida · chobida.vn</div>
 </div></footer>
 
-<script src="/assets/config.js?v=20261221f"></script>
-<script src="/assets/supabase.js?v=20261221f"></script>
-<script src="/assets/common.js?v=20261221f"></script>
-<script src="/assets/flow.js?v=20261221f"></script>
-<script src="/assets/rate.js?v=20261221f"></script>
+<script src="/assets/config.js?v=20261221g"></script>
+<script src="/assets/supabase.js?v=20261221g"></script>
+<script src="/assets/common.js?v=20261221g"></script>
+<script src="/assets/flow.js?v=20261221g"></script>
+<script src="/assets/rate.js?v=20261221g"></script>
 <script>
 (function(){ var $=function(i){return document.getElementById(i);}, U=new URLSearchParams(location.search);
   var KIND={'new':'Hàng mới',used:'Hàng cũ qua Chợ Bida',test:'Đặt test cơ'};
@@ -70,7 +70,19 @@
       (o.total?'<div class="sum"><div class="tot"><span>Tổng</span><span>'+CB.vnd(o.total)+'</span></div></div>':'')+
       (o.paid_amount?'<p class="perks"><span><b>Chợ Bida đang giữ '+CB.vnd(o.paid_amount)+'</b> của bạn. Người bán chỉ nhận tiền khi bạn xác nhận hài lòng.</span></p>':'')+'</div>';
     if(d) h+='<div class="card2 ok-box" style="margin-top:14px"><b>Thanh toán '+CB.vnd(d.amt)+'</b><p class="pmeta">'+d.txt+'</p><img src="'+CB.qr(d.amt,d.memo)+'" alt="Mã VietQR" style="width:240px;margin:auto"><p class="pmeta">'+CB.esc(CB.C.bank.name)+' · '+CB.esc(CB.C.bank.account)+' · '+CB.esc(CB.C.bank.holder)+'<br>Nội dung: <b>'+CB.esc(d.memo)+'</b></p></div>';
-    if(o.inspect_url) h+='<div class="card2" style="margin-top:14px"><b>Video và phiếu test</b><p><a class="btn line" target="_blank" rel="noopener" href="'+CB.esc(o.inspect_url)+'">Xem kết quả test</a></p></div>';
+    var rp=o.report;
+    if(rp){ var url='/phieu-test/?ma='+encodeURIComponent(rp.code)+'&k='+encodeURIComponent(rp.key), pass=rp.result==='pass', buyer=o.kind==='test'?'người đặt test':'người mua';
+      h+='<div class="card2" style="margin-top:14px" id="rpBox"><div class="pt-eye">Phiếu test '+CB.esc(rp.code)+'</div>';
+      if(rp.status==='draft') h+='<p style="margin:6px 0 0"><b>Thợ test đang kiểm tra cơ.</b></p><p class="pmeta">Có phiếu, trang này hiện kết quả để bạn xác nhận.</p>';
+      else { h+='<p style="margin:6px 0 4px"><span class="pt-res '+(pass?'pass':'fail')+'" style="display:inline-block;padding:6px 10px;font-size:13px">'+(pass?'ĐẠT':'KHÔNG ĐẠT')+'</span></p>'+(rp.summary?'<p class="pmeta">'+CB.esc(rp.summary)+'</p>':'')+
+        '<p><a class="btn alt" href="'+url+'">Xem phiếu đầy đủ, ảnh và video</a></p>';
+        if(rp.status==='submitted') h+='<p class="pmeta">'+(o.kind==='used'?(pass?'Bạn đồng ý với phiếu thì Chợ Bida mới giao cơ.':'Cơ không đạt. Bạn xác nhận đã xem phiếu, Chợ Bida hoàn tiền cho bạn.'):'Bạn xem kỹ phiếu rồi xác nhận.')+'</p>'+
+          '<div class="pt-ans"><button class="btn" id="rpOk">'+(o.kind==='used'&&!pass?'Đã xem phiếu':'Đồng ý với phiếu')+'</button><button class="btn line" id="rpNo">Không đồng ý</button></div>'+
+          '<div id="rpBoxNo" class="hide"><label for="rpTxt">Bạn không đồng ý điểm nào?</label><textarea id="rpTxt" rows="3" maxlength="800" placeholder="Ví dụ: phiếu ghi ngọn thẳng nhưng video thấy cong"></textarea><button class="btn line" style="margin-top:8px" id="rpSend">Gửi cho Chợ Bida</button></div>';
+        if(rp.status==='confirmed') h+='<p class="pmeta" style="color:#0E4D3A"><b>Đã xác nhận phiếu</b> lúc '+new Date(rp.buyer_at).toLocaleString('vi-VN')+'. Phiếu đã khóa.</p>';
+        if(rp.status==='declined') h+='<p class="pmeta" style="color:#A33"><b>Bạn đã báo không đồng ý.</b> Chợ Bida đang xử lý, tiền của bạn vẫn nằm ở Chợ Bida.</p>'; }
+      h+='</div>'; }
+    else if(o.inspect_url) h+='<div class="card2" style="margin-top:14px"><b>Video và phiếu test</b><p><a class="btn line" target="_blank" rel="noopener" href="'+CB.esc(o.inspect_url)+'">Xem kết quả test</a></p></div>';
     if(o.kind==='used' && (o.status==='shipping'||(o.status==='delivered'&&!o.buyer_ok_at)))
       h+='<div class="card2" style="margin-top:14px"><b>Bạn đã nhận hàng?</b><p class="pmeta">Bạn có '+(CB.C.holdDays||3)+' ngày để kiểm tra. Chợ Bida chỉ chuyển tiền cho người bán khi bạn hài lòng.</p><div class="buy"><button class="btn" id="ok">Đã nhận, hài lòng</button><button class="btn line" id="no">Khiếu nại</button></div><div id="cBox" class="hide"><label for="cTxt">Bạn gặp vấn đề gì với món hàng?</label><textarea id="cTxt" rows="3" maxlength="800" placeholder="Ví dụ: ngọn cong hơn trong video, ren bị rơ"></textarea><button class="btn line" style="margin-top:8px" id="cSend">Gửi khiếu nại</button></div></div>';
     if(o.status==='disputed') h+='<div class="card2" style="margin-top:14px"><b>Chợ Bida đang xử lý khiếu nại</b><p class="pmeta">'+CB.esc(o.dispute_note||'')+'</p><p class="pmeta">Tiền của bạn vẫn nằm ở Chợ Bida trong lúc xử lý.</p></div>';
@@ -79,10 +91,14 @@
     h+='<div class="card2" style="margin-top:14px"><h3 style="margin:0">Tiến trình</h3>'+FLOW.steps(o.kind,o.status)+'</div>';
     $('out').innerHTML=h;
     if($('rateBox')&&!o.reviewed) RATE.bind($('rateBox'),async function(s,tg,c){ var r=await CB.sb.rpc('rate_seller',{p_code:$('fc').value,p_phone:$('fp').value,p_stars:s,p_tags:tg,p_comment:c||null}); if(r.error) throw r.error; load(); });
+    if($('rpOk')) $('rpOk').onclick=function(){ if(confirm('Xác nhận phiếu test? Sau khi xác nhận không đổi được.')) rpAnswer(true); };
+    if($('rpNo')) $('rpNo').onclick=function(){ $('rpBoxNo').classList.remove('hide'); $('rpTxt').focus(); };
+    if($('rpSend')) $('rpSend').onclick=function(){ var why=$('rpTxt').value.trim(); if(!why){ $('rpTxt').focus(); return; } rpAnswer(false,why); };
     if($('ok')) $('ok').onclick=function(){ answer(true); };
     if($('no')) $('no').onclick=function(){ $('cBox').classList.remove('hide'); $('cTxt').focus(); };
     if($('cSend')) $('cSend').onclick=function(){ var why=$('cTxt').value.trim(); if(!why){ $('cTxt').focus(); return; } answer(false,why); };
   }
+  async function rpAnswer(ok,why){ try{ var r=await CB.sb.rpc('buyer_report_answer',{p_code:$('fc').value,p_phone:$('fp').value,p_ok:ok,p_note:why||null}); if(r.error) throw r.error; load(); }catch(e){ alert(e.message||'Chưa gửi được'); } }
   async function answer(ok,why){ try{ var r=await CB.sb.rpc('buyer_answer',{p_code:$('fc').value,p_phone:$('fp').value,p_ok:ok,p_note:why||null}); if(r.error) throw r.error; load(); }catch(e){ alert(e.message||'Chưa gửi được'); } }
   async function load(){ $('out').innerHTML='<p class="note">Đang tìm...</p>';
     try{ show(await CB.trackOrder($('fc').value.trim(),$('fp').value.trim())); }catch(e){ $('out').innerHTML='<div class="card2">Chưa tra cứu được. Nhắn Zalo <a href="'+CB.zaloLink()+'">'+CB.esc(CB.C.zalo)+'</a> kèm mã đơn.</div>'; } }
