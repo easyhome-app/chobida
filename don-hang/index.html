@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=20261221d"><link rel="stylesheet" href="/assets/home.css?v=20261221d"><link rel="stylesheet" href="/assets/shop.css?v=20261221d">
+<link rel="stylesheet" href="/assets/app.css?v=20261221e"><link rel="stylesheet" href="/assets/home.css?v=20261221e"><link rel="stylesheet" href="/assets/shop.css?v=20261221e">
 <meta name="robots" content="noindex">
 </head>
 <body class="home">
@@ -28,11 +28,12 @@
 </header>
 
 <main class="wrap pg" id="main" style="max-width:760px">
-  <h1 style="margin:0 0 16px">Tra cứu đơn hàng</h1>
-  <form class="card2" id="f" style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">
-    <div><label for="fc" style="margin-top:0">Mã đơn</label><input id="fc" required placeholder="DH1001"></div>
-    <div><label for="fp" style="margin-top:0">Số điện thoại</label><input id="fp" required inputmode="tel"></div>
-    <button class="btn">Xem</button>
+  <h1 class="pg-h1">Tra cứu đơn hàng</h1>
+  <p class="pg-lead">Nhập mã đơn (Chợ Bida gửi qua Zalo khi bạn đặt) và số điện thoại đã dùng để đặt hàng.</p>
+  <form class="card2 track-f" id="f">
+    <div><label for="fc">Mã đơn</label><input id="fc" required placeholder="Ví dụ: DH1001" autocapitalize="characters"></div>
+    <div><label for="fp">Số điện thoại</label><input id="fp" required inputmode="tel" placeholder="0905 xxx xxx"></div>
+    <button class="btn">Xem đơn</button>
   </form>
   <div id="out" style="margin-top:16px"></div>
 </main>
@@ -41,11 +42,11 @@
   <div><a href="/#shop">Chợ cơ lướt</a><a href="/test-co/">Đặt test cơ</a><a href="/don-hang/">Tra cứu đơn hàng</a><a href="/dang-ban/">Đăng bán</a><a href="/ctv/">Làm CTV test cơ</a><a href="/diem-cho-bida/">Điểm Chợ Bida</a></div>
 </div></footer>
 
-<script src="/assets/config.js?v=20261221d"></script>
-<script src="/assets/supabase.js?v=20261221d"></script>
-<script src="/assets/common.js?v=20261221d"></script>
-<script src="/assets/flow.js?v=20261221d"></script>
-<script src="/assets/rate.js?v=20261221d"></script>
+<script src="/assets/config.js?v=20261221e"></script>
+<script src="/assets/supabase.js?v=20261221e"></script>
+<script src="/assets/common.js?v=20261221e"></script>
+<script src="/assets/flow.js?v=20261221e"></script>
+<script src="/assets/rate.js?v=20261221e"></script>
 <script>
 (function(){ var $=function(i){return document.getElementById(i);}, U=new URLSearchParams(location.search);
   var KIND={'new':'Hàng mới',used:'Hàng cũ qua Chợ Bida',test:'Đặt test cơ'};
